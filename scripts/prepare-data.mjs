@@ -26,3 +26,20 @@ export const SOURCE_PATH = path.join(ROOT_DIR, 'owid-covid-data.json');
 /** Path where the compact browser dataset is written. */
 export const OUTPUT_PATH = path.join(ROOT_DIR, 'public', 'data', 'covid-data.json');
 
+/** Ordered fields kept for every daily row in the compact dataset. */
+export const OUTPUT_FIELDS = [
+    'date',
+    'new_cases',
+    'new_deaths',
+    'total_cases',
+    'total_deaths',
+    'new_cases_smoothed',
+    'new_deaths_smoothed',
+    'new_cases_per_million',
+    'new_deaths_per_million',
+    'total_cases_per_million',
+    'total_deaths_per_million',
+];
+
+const METRIC_FIELDS = OUTPUT_FIELDS.filter((field) => field !== 'date');
+
