@@ -43,3 +43,17 @@ export const OUTPUT_FIELDS = [
 
 const METRIC_FIELDS = OUTPUT_FIELDS.filter((field) => field !== 'date');
 
+/** Ordered per-country metadata fields (missing values become `null`). */
+export const COUNTRY_META_FIELDS = [
+    'location',
+    'continent',
+    'population',
+    'population_density',
+    'median_age',
+    'aged_65_older',
+    'gdp_per_capita',
+    'life_expectancy',
+];
+
+const SOURCE_LABEL = 'Our World in Data — owid-covid-data.json';
+
