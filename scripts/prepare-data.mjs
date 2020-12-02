@@ -57,3 +57,16 @@ export const COUNTRY_META_FIELDS = [
 
 const SOURCE_LABEL = 'Our World in Data — owid-covid-data.json';
 
+/**
+ * Round a finite number to a fixed number of decimals for compact output.
+ *
+ * @param {number} value - Numeric value to round.
+ * @param {number} [decimals=3] - Maximum number of decimal places.
+ * @returns {number | null} Rounded number, or `null` for non-finite input.
+ */
+export function roundTo(value, decimals = 3) {
+    if (typeof value !== 'number' || !Number.isFinite(value)) return null;
+    const rounded = Number(value.toFixed(decimals));
+    return Object.is(rounded, -0) ? 0 : rounded;
+}
+
