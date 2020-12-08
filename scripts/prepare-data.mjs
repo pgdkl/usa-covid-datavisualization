@@ -70,3 +70,14 @@ export function roundTo(value, decimals = 3) {
     return Object.is(rounded, -0) ? 0 : rounded;
 }
 
+/**
+ * Format a byte count as kilobytes for the CLI summary.
+ *
+ * @param {number} bytes - File size in bytes.
+ * @returns {string} Human-readable size such as `"9123.4 KB"`.
+ */
+export function formatKilobytes(bytes) {
+    if (typeof bytes !== 'number' || !Number.isFinite(bytes) || bytes < 0) return '0.0 KB';
+    return `${(bytes / 1024).toFixed(1)} KB`;
+}
+
