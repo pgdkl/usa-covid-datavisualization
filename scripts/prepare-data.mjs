@@ -81,3 +81,41 @@ export function formatKilobytes(bytes) {
     return `${(bytes / 1024).toFixed(1)} KB`;
 }
 
+/**
+ * Check whether a value is a non-null, non-array object.
+ *
+ * @param {unknown} value - Value to inspect.
+ * @returns {boolean} True for plain object-like values.
+ */
+function isPlainObject(value) {
+    return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+/**
+ * Validate the top-level shape of the raw snapshot before transforming it.
+ *
+ * @param {unknown} raw - Parsed contents of `owid-covid-data.json`.
+ * @throws {Error} When the snapshot is not an object of countries or is empty.
+ */
+function assertValidRaw(raw) {
+    if (!isPlainObject(raw)) {
+        throw new Error('Invalid COVID-19 dataset: expected an object mapping location codes to countries.');
+    }
+    const codes = Object.keys(raw);
+    if (codes.length === 0) {
+        throw new Error('Invalid COVID-19 dataset: no countries found.');
+    }
+    for (const code of codes) {
+        const entry = raw[code];
+        if (!isPlainObject(entry)) {
+            throw new Error(`Invalid country entry "${code}": expected an object with location and data.`);
+        }
+        if (typeof entry.location !== 'string' || entry.location.trim() === '') {
+            throw new Error(`Invalid country entry "${code}": missing a string location.`);
+        }
+        if (!Array.isArray(entry.data)) {
+            throw new Error(`Invalid country entry "${code}": data must be an array.`);
+        }
+    }
+}
+
