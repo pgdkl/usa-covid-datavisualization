@@ -119,3 +119,26 @@ function assertValidRaw(raw) {
     }
 }
 
+/**
+ * Pick the metadata fields kept for a country, substituting `null` for gaps.
+ *
+ * @param {object} entry - Raw country entry.
+ * @returns {object} Metadata fields in {@link COUNTRY_META_FIELDS} order.
+ */
+function extractMeta(entry) {
+    const meta = {};
+    for (const field of COUNTRY_META_FIELDS) {
+        const value = entry[field];
+        if (field === 'location') {
+            meta[field] = entry.location;
+        } else if (field === 'continent') {
+            meta[field] = typeof value === 'string' && value.length > 0 ? value : null;
+        } else if (typeof value === 'number' && Number.isFinite(value)) {
+            meta[field] = roundTo(value);
+        } else {
+            meta[field] = null;
+        }
+    }
+    return meta;
+}
+
