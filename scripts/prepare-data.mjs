@@ -142,3 +142,23 @@ function extractMeta(entry) {
     return meta;
 }
 
+/**
+ * Keep the date and finite metric values of one row, dropping other fields.
+ *
+ * @param {unknown} row - Raw daily row.
+ * @returns {object | null} Compact row, or `null` when it has no usable data.
+ */
+function normalizeRow(row) {
+    if (!isPlainObject(row) || typeof row.date !== 'string' || row.date.trim() === '') return null;
+    const normalized = { date: row.date };
+    let metricCount = 0;
+    for (const field of METRIC_FIELDS) {
+        const value = row[field];
+        if (typeof value === 'number' && Number.isFinite(value)) {
+            normalized[field] = roundTo(value);
+            metricCount += 1;
+        }
+    }
+    return metricCount > 0 ? normalized : null;
+}
+
