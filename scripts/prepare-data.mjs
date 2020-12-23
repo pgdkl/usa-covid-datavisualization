@@ -162,3 +162,20 @@ function normalizeRow(row) {
     return metricCount > 0 ? normalized : null;
 }
 
+/**
+ * Build a compact country record with cleaned rows sorted by date ascending.
+ *
+ * @param {object} entry - Raw country entry.
+ * @returns {object} Compact country with metadata and `data` rows.
+ */
+function normalizeCountry(entry) {
+    const meta = extractMeta(entry);
+    const rows = [];
+    for (const row of entry.data) {
+        const normalized = normalizeRow(row);
+        if (normalized) rows.push(normalized);
+    }
+    rows.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+    return { ...meta, data: rows };
+}
+
