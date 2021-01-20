@@ -179,3 +179,23 @@ function normalizeCountry(entry) {
     return { ...meta, data: rows };
 }
 
+/**
+ * Find the earliest and latest row dates across all prepared countries.
+ *
+ * @param {Record<string, { data: Array<{ date: string }> }>} countries - Compact countries.
+ * @returns {{ startDate: string | null, endDate: string | null }} Date bounds.
+ */
+function computeDateRange(countries) {
+    let startDate = null;
+    let endDate = null;
+    for (const country of Object.values(countries)) {
+        const rows = country.data;
+        if (rows.length === 0) continue;
+        const first = rows[0].date;
+        const last = rows[rows.length - 1].date;
+        if (startDate === null || first < startDate) startDate = first;
+        if (endDate === null || last > endDate) endDate = last;
+    }
+    return { startDate, endDate };
+}
+
