@@ -199,3 +199,29 @@ function computeDateRange(countries) {
     return { startDate, endDate };
 }
 
+/**
+ * Transform the raw OWID snapshot into the compact dashboard dataset.
+ *
+ * @param {Record<string, object>} raw - Parsed contents of `owid-covid-data.json`.
+ * @returns {{ meta: object, countries: Record<string, object> }} Compact dataset.
+ * @throws {Error} When `raw` is not a non-empty mapping of valid country entries.
+ */
+export function buildCompactDataset(raw) {
+    assertValidRaw(raw);
+    const countries = {};
+    for (const code of Object.keys(raw)) {
+        countries[code] = normalizeCountry(raw[code]);
+    }
+    const { startDate, endDate } = computeDateRange(countries);
+    return {
+        meta: {
+            source: SOURCE_LABEL,
+            locations: Object.keys(countries).length,
+            startDate,
+            endDate,
+            fields: [...OUTPUT_FIELDS],
+        },
+        countries,
+    };
+}
+
