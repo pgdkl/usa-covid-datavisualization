@@ -225,3 +225,23 @@ export function buildCompactDataset(raw) {
     };
 }
 
+/**
+ * Collect headline numbers about a prepared dataset for the CLI summary.
+ *
+ * @param {{ meta: object, countries: Record<string, { data: unknown[] }> }} dataset - Prepared dataset.
+ * @param {number} [bytes=0] - Serialized size of the output file in bytes.
+ * @returns {{ locations: number, rows: number, startDate: string | null, endDate: string | null, bytes: number, kilobytes: string }} Summary.
+ */
+export function summarizeCompactDataset(dataset, bytes = 0) {
+    const entries = Object.values(dataset.countries);
+    const rows = entries.reduce((total, country) => total + (Array.isArray(country.data) ? country.data.length : 0), 0);
+    return {
+        locations: entries.length,
+        rows,
+        startDate: dataset.meta ? dataset.meta.startDate : null,
+        endDate: dataset.meta ? dataset.meta.endDate : null,
+        bytes,
+        kilobytes: formatKilobytes(bytes),
+    };
+}
+
