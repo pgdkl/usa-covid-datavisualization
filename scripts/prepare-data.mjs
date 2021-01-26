@@ -245,3 +245,19 @@ export function summarizeCompactDataset(dataset, bytes = 0) {
     };
 }
 
+/**
+ * Read the raw snapshot, build the compact dataset and write it to disk.
+ *
+ * @param {{ sourcePath?: string, outputPath?: string }} [options] - Optional path overrides for tests.
+ * @returns {Promise<{ dataset: object, json: string, bytes: number, outputPath: string }>} Write result.
+ */
+export async function writeCompactDataset(options = {}) {
+    const { sourcePath = SOURCE_PATH, outputPath = OUTPUT_PATH } = options || {};
+    const rawText = await readFile(sourcePath, 'utf8');
+    const dataset = buildCompactDataset(JSON.parse(rawText));
+    const json = JSON.stringify(dataset);
+    await mkdir(path.dirname(outputPath), { recursive: true });
+    await writeFile(outputPath, json, 'utf8');
+    return { dataset, json, bytes: Buffer.byteLength(json, 'utf8'), outputPath };
+}
+
