@@ -261,3 +261,19 @@ export async function writeCompactDataset(options = {}) {
     return { dataset, json, bytes: Buffer.byteLength(json, 'utf8'), outputPath };
 }
 
+/**
+ * CLI entry point: prepare the dataset and print a short summary line.
+ *
+ * @returns {Promise<object>} Summary of the written dataset.
+ */
+export async function main() {
+    const { dataset, bytes } = await writeCompactDataset();
+    const summary = summarizeCompactDataset(dataset, bytes);
+    const relativeOutput = path.relative(ROOT_DIR, OUTPUT_PATH);
+    console.log(
+        `Prepared COVID-19 dataset: ${summary.locations} locations, ${summary.rows} rows, ` +
+            `${summary.startDate} → ${summary.endDate}, ${summary.kilobytes} written to ${relativeOutput}`
+    );
+    return summary;
+}
+
