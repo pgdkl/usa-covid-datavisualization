@@ -277,3 +277,10 @@ export async function main() {
     return summary;
 }
 
+const invokedPath = process.argv[1] ? pathToFileURL(path.resolve(process.argv[1])).href : null;
+if (invokedPath && import.meta.url === invokedPath) {
+    main().catch((error) => {
+        console.error(`Failed to prepare COVID-19 dataset: ${error.message}`);
+        process.exitCode = 1;
+    });
+}
