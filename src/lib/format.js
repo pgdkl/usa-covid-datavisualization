@@ -24,3 +24,35 @@ function toFiniteNumber(value) {
     return null;
 }
 
+/**
+ * Clamp a requested fraction-digit count to a valid Intl range.
+ *
+ * @param {unknown} decimals - Requested number of decimal places.
+ * @returns {number} Integer between 0 and 20.
+ */
+function normalizeDecimals(decimals) {
+    if (typeof decimals !== 'number' || !Number.isFinite(decimals)) return 0;
+    return Math.min(MAX_FRACTION_DIGITS, Math.max(0, Math.trunc(decimals)));
+}
+
+const numberFormatters = new Map();
+
+/**
+ * Return a cached `Intl.NumberFormat` with fixed fraction digits.
+ *
+ * @param {number} decimals - Normalized fraction-digit count.
+ * @returns {Intl.NumberFormat} Cached formatter.
+ */
+function getNumberFormatter(decimals) {
+    if (!numberFormatters.has(decimals)) {
+        numberFormatters.set(
+            decimals,
+            new Intl.NumberFormat(LOCALE, {
+                minimumFractionDigits: decimals,
+                maximumFractionDigits: decimals,
+            })
+        );
+    }
+    return numberFormatters.get(decimals);
+}
+
