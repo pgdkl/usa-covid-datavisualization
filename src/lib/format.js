@@ -56,3 +56,17 @@ function getNumberFormatter(decimals) {
     return numberFormatters.get(decimals);
 }
 
+/**
+ * Format a number with `en-US` grouping separators and fixed decimals.
+ *
+ * @param {unknown} value - Number to format.
+ * @param {{ decimals?: number }} [options] - Formatting options.
+ * @returns {string} Formatted number such as `"8,273,304"`, or `"—"` when invalid.
+ */
+export function formatNumber(value, options = {}) {
+    const { decimals = 0 } = options || {};
+    const numeric = toFiniteNumber(value);
+    if (numeric === null) return EMPTY_VALUE;
+    return getNumberFormatter(normalizeDecimals(decimals)).format(numeric);
+}
+
