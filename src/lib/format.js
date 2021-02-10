@@ -70,3 +70,20 @@ export function formatNumber(value, options = {}) {
     return getNumberFormatter(normalizeDecimals(decimals)).format(numeric);
 }
 
+const compactFormatter = new Intl.NumberFormat(LOCALE, {
+    notation: 'compact',
+    maximumFractionDigits: 2,
+});
+
+/**
+ * Format a number in compact notation (thousands as K, millions as M, ...).
+ *
+ * @param {unknown} value - Number to format.
+ * @returns {string} Compact number such as `"8.27M"`, `"221.07K"` or `"984"`, or `"—"` when invalid.
+ */
+export function formatCompact(value) {
+    const numeric = toFiniteNumber(value);
+    if (numeric === null) return EMPTY_VALUE;
+    return compactFormatter.format(numeric);
+}
+
