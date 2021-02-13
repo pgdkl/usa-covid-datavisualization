@@ -87,3 +87,27 @@ export function formatCompact(value) {
     return compactFormatter.format(numeric);
 }
 
+const ISO_DATE_PATTERN =
+    /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/;
+
+/**
+ * Parse an ISO date string or `Date` instance without local-time surprises.
+ *
+ * @param {unknown} value - ISO string (`YYYY-MM-DD`, optional time) or `Date`.
+ * @returns {Date | null} Valid date, or `null` for unsupported input.
+ */
+function parseDateValue(value) {
+    if (value instanceof Date) {
+        return Number.isNaN(value.getTime()) ? null : value;
+    }
+    if (typeof value !== 'string') return null;
+    const trimmed = value.trim();
+    if (!ISO_DATE_PATTERN.test(trimmed)) return null;
+    const date = new Date(trimmed);
+    if (Number.isNaN(date.getTime())) return null;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed) && date.toISOString().slice(0, 10) !== trimmed) {
+        return null;
+    }
+    return date;
+}
+
