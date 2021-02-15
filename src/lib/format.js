@@ -111,3 +111,21 @@ function parseDateValue(value) {
     return date;
 }
 
+const dateFormatters = {};
+
+/**
+ * Return a cached UTC date formatter for the requested style.
+ *
+ * @param {'medium' | 'short'} style - Date style.
+ * @returns {Intl.DateTimeFormat} Cached formatter.
+ */
+function getDateFormatter(style) {
+    const key = style === 'short' ? 'short' : 'medium';
+    if (!dateFormatters[key]) {
+        const options = { month: 'short', day: 'numeric', timeZone: 'UTC' };
+        if (key === 'medium') options.year = 'numeric';
+        dateFormatters[key] = new Intl.DateTimeFormat(LOCALE, options);
+    }
+    return dateFormatters[key];
+}
+
