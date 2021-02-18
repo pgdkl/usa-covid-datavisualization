@@ -129,3 +129,16 @@ function getDateFormatter(style) {
     return dateFormatters[key];
 }
 
+/**
+ * Format an ISO date string or `Date` in UTC.
+ *
+ * @param {unknown} value - ISO date string or `Date` instance.
+ * @param {'medium' | 'short'} [style='medium'] - `'medium'` adds the year (`"Oct 21, 2020"`), `'short'` omits it (`"Oct 21"`).
+ * @returns {string} Formatted date, or `""` when the value is not a valid date.
+ */
+export function formatDate(value, style = 'medium') {
+    const date = parseDateValue(value);
+    if (!date) return '';
+    return getDateFormatter(style).format(date);
+}
+
