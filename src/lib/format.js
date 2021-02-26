@@ -142,3 +142,18 @@ export function formatDate(value, style = 'medium') {
     return getDateFormatter(style).format(date);
 }
 
+/**
+ * Constrain a number to an inclusive range.
+ *
+ * @param {number} value - Number to clamp.
+ * @param {number} min - Lower bound.
+ * @param {number} max - Upper bound.
+ * @returns {number} Value limited to `[min, max]`.
+ */
+export function clamp(value, min, max) {
+    const lower = Math.min(min, max);
+    const upper = Math.max(min, max);
+    if (typeof value !== 'number' || Number.isNaN(value)) return lower;
+    return Math.min(Math.max(value, lower), upper);
+}
+
