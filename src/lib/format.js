@@ -157,3 +157,16 @@ export function clamp(value, min, max) {
     return Math.min(Math.max(value, lower), upper);
 }
 
+/**
+ * Convert a label to title case, including words after hyphens and slashes.
+ *
+ * @param {unknown} text - Raw label text.
+ * @returns {string} Title-cased text, or `""` for non-string input.
+ */
+export function titleCaseWords(text) {
+    if (typeof text !== 'string') return '';
+    return text
+        .trim()
+        .toLowerCase()
+        .replace(/(^|[\s\-/])([a-z])/g, (_, prefix, letter) => prefix + letter.toUpperCase());
+}
