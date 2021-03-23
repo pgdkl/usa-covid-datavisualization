@@ -12,3 +12,10 @@ export const DEFAULT_COUNTRIES = ['USA', 'IND', 'ITA'];
 /** Default metric shown when the dashboard loads. */
 export const DEFAULT_METRIC = 'new_cases_smoothed';
 
+/** Metric groups used to organise the metric selector. */
+export const METRIC_GROUPS = [
+    { id: 'cases', label: 'Cases' },
+    { id: 'deaths', label: 'Deaths' },
+    { id: 'rates', label: 'Per million' },
+];
+
