@@ -119,3 +119,13 @@ export const METRICS = [
     },
 ];
 
+/**
+ * Look up a metric definition by id.
+ *
+ * @param {string} id - Metric id.
+ * @returns {object | undefined} Matching metric definition, if any.
+ */
+export function getMetric(id) {
+    return METRICS.find((metric) => metric.id === id);
+}
+
