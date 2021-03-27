@@ -129,3 +129,13 @@ export function getMetric(id) {
     return METRICS.find((metric) => metric.id === id);
 }
 
+/**
+ * Check whether a location code is an OWID aggregate (for example `OWID_WRL`).
+ *
+ * @param {unknown} code - Location code.
+ * @returns {boolean} True when the code starts with `OWID_`.
+ */
+export function isAggregateCode(code) {
+    return typeof code === 'string' && code.startsWith('OWID_');
+}
+
