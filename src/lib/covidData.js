@@ -139,3 +139,13 @@ export function isAggregateCode(code) {
     return typeof code === 'string' && code.startsWith('OWID_');
 }
 
+/**
+ * Check whether a value is a non-null, non-array object.
+ *
+ * @param {unknown} value - Value to inspect.
+ * @returns {boolean} True for plain object-like values.
+ */
+function isPlainObject(value) {
+    return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
