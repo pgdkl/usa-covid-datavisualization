@@ -171,3 +171,23 @@ function isIsoDateString(value) {
     );
 }
 
+/**
+ * Validate optional dataset metadata date strings.
+ *
+ * @param {unknown} meta - Dataset `meta` property.
+ * @param {string[]} errors - Error accumulator.
+ */
+function validateMeta(meta, errors) {
+    if (meta === undefined || meta === null) return;
+    if (!isPlainObject(meta)) {
+        errors.push('Dataset.meta must be an object when provided.');
+        return;
+    }
+    if (meta.startDate !== undefined && typeof meta.startDate !== 'string') {
+        errors.push('Dataset.meta.startDate must be a string.');
+    }
+    if (meta.endDate !== undefined && typeof meta.endDate !== 'string') {
+        errors.push('Dataset.meta.endDate must be a string.');
+    }
+}
+
