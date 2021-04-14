@@ -191,3 +191,41 @@ function validateMeta(meta, errors) {
     }
 }
 
+/**
+ * Validate one country entry: location string, data array, ISO dates and order.
+ *
+ * @param {string} code - Location code key.
+ * @param {unknown} country - Country object to validate.
+ * @param {string[]} errors - Error accumulator.
+ */
+function validateCountry(code, country, errors) {
+    if (!isPlainObject(country)) {
+        errors.push(`Countries.${code} must be an object.`);
+        return;
+    }
+    if (typeof country.location !== 'string' || country.location.trim() === '') {
+        errors.push(`Countries.${code}.location must be a non-empty string.`);
+    }
+    if (!Array.isArray(country.data)) {
+        errors.push(`Countries.${code}.data must be an array.`);
+        return;
+    }
+    let previousDate = null;
+    for (let index = 0; index < country.data.length; index += 1) {
+        const row = country.data[index];
+        const rowPath = `Countries.${code}.data[${index}]`;
+        if (!isPlainObject(row)) {
+            errors.push(`${rowPath} must be an object.`);
+            continue;
+        }
+        if (!isIsoDateString(row.date)) {
+            errors.push(`${rowPath}.date must be an ISO date string (YYYY-MM-DD).`);
+            continue;
+        }
+        if (previousDate !== null && row.date < previousDate) {
+            errors.push(`Countries.${code}.data must be sorted by date ascending (index ${index}).`);
+        }
+        previousDate = row.date;
+    }
+}
+
