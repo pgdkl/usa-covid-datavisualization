@@ -229,3 +229,27 @@ function validateCountry(code, country, errors) {
     }
 }
 
+/**
+ * Validate the overall dataset structure without mutating it.
+ *
+ * @param {unknown} dataset - Dataset object to check.
+ * @returns {{ valid: boolean, errors: string[] }} Validation result and error messages.
+ */
+export function validateDataset(dataset) {
+    const errors = [];
+    if (!isPlainObject(dataset)) {
+        errors.push('Dataset must be an object.');
+        return { valid: false, errors };
+    }
+    const { countries } = dataset;
+    if (!isPlainObject(countries) || Object.keys(countries).length === 0) {
+        errors.push('Dataset.countries must be a non-empty object mapping location codes to countries.');
+    } else {
+        for (const [code, country] of Object.entries(countries)) {
+            validateCountry(code, country, errors);
+        }
+    }
+    validateMeta(dataset.meta, errors);
+    return { valid: errors.length === 0, errors };
+}
+
