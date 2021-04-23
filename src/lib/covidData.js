@@ -253,3 +253,18 @@ export function validateDataset(dataset) {
     return { valid: errors.length === 0, errors };
 }
 
+/**
+ * Validate a dataset and throw on the first problem.
+ *
+ * @param {unknown} raw - Dataset object.
+ * @returns {object} The same dataset object when valid.
+ * @throws {Error} With the first validation error when invalid.
+ */
+export function parseDataset(raw) {
+    const { valid, errors } = validateDataset(raw);
+    if (!valid) {
+        throw new Error(errors[0] || 'Invalid COVID-19 dataset.');
+    }
+    return raw;
+}
+
