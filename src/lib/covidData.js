@@ -268,3 +268,32 @@ export function parseDataset(raw) {
     return raw;
 }
 
+/**
+ * List countries sorted by display name, optionally including aggregates.
+ *
+ * @param {object} dataset - Prepared dataset.
+ * @param {{ includeAggregates?: boolean }} [options] - Listing options.
+ * @returns {Array<{ code: string, location: string, continent: string | null, population: number | null }>} Country summaries.
+ */
+export function listCountries(dataset, options = {}) {
+    const { includeAggregates = false } = options || {};
+    const countries = dataset && isPlainObject(dataset.countries) ? dataset.countries : null;
+    if (!countries) return [];
+    const list = [];
+    for (const [code, country] of Object.entries(countries)) {
+        if (!isPlainObject(country)) continue;
+        if (!includeAggregates && isAggregateCode(code)) continue;
+        list.push({
+            code,
+            location: typeof country.location === 'string' ? country.location : code,
+            continent: typeof country.continent === 'string' ? country.continent : null,
+            population:
+                typeof country.population === 'number' && Number.isFinite(country.population)
+                    ? country.population
+                    : null,
+        });
+    }
+    list.sort((a, b) => a.location.localeCompare(b.location, 'en') || a.code.localeCompare(b.code, 'en'));
+    return list;
+}
+
