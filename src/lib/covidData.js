@@ -297,3 +297,17 @@ export function listCountries(dataset, options = {}) {
     return list;
 }
 
+/**
+ * Look up a country record by its location code.
+ *
+ * @param {object} dataset - Prepared dataset.
+ * @param {string} code - Location code such as `"USA"`.
+ * @returns {object | null} Country record, or `null` when unknown.
+ */
+export function getCountry(dataset, code) {
+    if (!dataset || !isPlainObject(dataset.countries) || typeof code !== 'string') return null;
+    if (!Object.prototype.hasOwnProperty.call(dataset.countries, code)) return null;
+    const country = dataset.countries[code];
+    return isPlainObject(country) ? country : null;
+}
+
