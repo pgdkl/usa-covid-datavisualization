@@ -311,3 +311,24 @@ export function getCountry(dataset, code) {
     return isPlainObject(country) ? country : null;
 }
 
+/**
+ * Compute the earliest and latest valid row dates across all countries.
+ *
+ * @param {object} dataset - Prepared dataset.
+ * @returns {{ start: string | null, end: string | null }} Computed date bounds.
+ */
+function computeDateRange(dataset) {
+    let start = null;
+    let end = null;
+    if (!dataset || !isPlainObject(dataset.countries)) return { start, end };
+    for (const country of Object.values(dataset.countries)) {
+        if (!isPlainObject(country) || !Array.isArray(country.data)) continue;
+        for (const row of country.data) {
+            if (!row || typeof row.date !== 'string' || !isIsoDateString(row.date)) continue;
+            if (start === null || row.date < start) start = row.date;
+            if (end === null || row.date > end) end = row.date;
+        }
+    }
+    return { start, end };
+}
+
