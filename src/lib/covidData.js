@@ -332,3 +332,17 @@ function computeDateRange(dataset) {
     return { start, end };
 }
 
+/**
+ * Find the dataset's ISO date range, preferring valid metadata bounds.
+ *
+ * @param {object} dataset - Prepared dataset.
+ * @returns {{ start: string | null, end: string | null }} ISO date bounds.
+ */
+export function findDateRange(dataset) {
+    const computed = computeDateRange(dataset);
+    const meta = dataset && isPlainObject(dataset.meta) ? dataset.meta : {};
+    const start = isIsoDateString(meta.startDate) ? meta.startDate : computed.start;
+    const end = isIsoDateString(meta.endDate) ? meta.endDate : computed.end;
+    return { start, end };
+}
+
