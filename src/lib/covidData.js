@@ -346,3 +346,28 @@ export function findDateRange(dataset) {
     return { start, end };
 }
 
+/**
+ * Extract an ascending series of finite metric values for one country.
+ *
+ * @param {object} country - Country record with a `data` array.
+ * @param {string} metricId - Field name to read from each row.
+ * @param {{ from?: string, to?: string }} [options] - Inclusive ISO date bounds.
+ * @returns {Array<{ date: string, value: number }>} Series points sorted by date.
+ */
+export function getMetricSeries(country, metricId, options = {}) {
+    const { from, to } = options || {};
+    if (!isPlainObject(country) || !Array.isArray(country.data) || typeof metricId !== 'string') return [];
+    const points = [];
+    for (const row of country.data) {
+        if (!row || typeof row.date !== 'string') continue;
+        if (typeof from === 'string' && row.date < from) continue;
+        if (typeof to === 'string' && row.date > to) continue;
+        const value = row[metricId];
+        if (typeof value === 'number' && Number.isFinite(value)) {
+            points.push({ date: row.date, value });
+        }
+    }
+    points.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+    return points;
+}
+
