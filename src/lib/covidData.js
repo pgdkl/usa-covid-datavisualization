@@ -371,3 +371,27 @@ export function getMetricSeries(country, metricId, options = {}) {
     return points;
 }
 
+/**
+ * Build labelled metric series for a list of country codes, skipping unknown codes.
+ *
+ * @param {object} dataset - Prepared dataset.
+ * @param {string[]} codes - Location codes in display order.
+ * @param {string} metricId - Metric field to read.
+ * @param {{ from?: string, to?: string }} [options] - Inclusive ISO date bounds.
+ * @returns {Array<{ code: string, label: string, values: Array<{ date: string, value: number }> }>} Comparison series.
+ */
+export function getComparisonSeries(dataset, codes, metricId, options = {}) {
+    if (!Array.isArray(codes)) return [];
+    const series = [];
+    for (const code of codes) {
+        const country = getCountry(dataset, code);
+        if (!country) continue;
+        series.push({
+            code,
+            label: typeof country.location === 'string' ? country.location : code,
+            values: getMetricSeries(country, metricId, options),
+        });
+    }
+    return series;
+}
+
