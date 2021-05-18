@@ -395,3 +395,15 @@ export function getComparisonSeries(dataset, codes, metricId, options = {}) {
     return series;
 }
 
+/**
+ * Find the last valid point of a metric for one country.
+ *
+ * @param {object} country - Country record.
+ * @param {string} metricId - Metric field to read.
+ * @returns {{ date: string, value: number } | null} Latest valid point, or `null`.
+ */
+export function latestPoint(country, metricId) {
+    const points = getMetricSeries(country, metricId);
+    return points.length > 0 ? points[points.length - 1] : null;
+}
+
