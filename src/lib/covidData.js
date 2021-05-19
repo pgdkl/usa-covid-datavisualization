@@ -407,3 +407,19 @@ export function latestPoint(country, metricId) {
     return points.length > 0 ? points[points.length - 1] : null;
 }
 
+/**
+ * Find the latest row date present in a country's data array.
+ *
+ * @param {object} country - Country record.
+ * @returns {string | null} Latest ISO date string, or `null` when unavailable.
+ */
+function latestCountryDate(country) {
+    if (!isPlainObject(country) || !Array.isArray(country.data)) return null;
+    let latest = null;
+    for (const row of country.data) {
+        if (!row || typeof row.date !== 'string') continue;
+        if (latest === null || row.date > latest) latest = row.date;
+    }
+    return latest;
+}
+
