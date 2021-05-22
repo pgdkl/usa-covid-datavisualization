@@ -423,3 +423,39 @@ function latestCountryDate(country) {
     return latest;
 }
 
+/**
+ * Collect latest headline statistics for the requested country codes.
+ *
+ * @param {object} dataset - Prepared dataset.
+ * @param {string[]} codes - Location codes in display order.
+ * @returns {Array<{ code: string, location: string, population: number | null, date: string | null, totalCases: number | null, totalDeaths: number | null, newCasesSmoothed: number | null, newDeathsSmoothed: number | null, totalCasesPerMillion: number | null, totalDeathsPerMillion: number | null }>} Latest stats per known code.
+ */
+export function getLatestStats(dataset, codes) {
+    if (!Array.isArray(codes)) return [];
+    const stats = [];
+    for (const code of codes) {
+        const country = getCountry(dataset, code);
+        if (!country) continue;
+        const metricValue = (metricId) => {
+            const point = latestPoint(country, metricId);
+            return point ? point.value : null;
+        };
+        stats.push({
+            code,
+            location: typeof country.location === 'string' ? country.location : code,
+            population:
+                typeof country.population === 'number' && Number.isFinite(country.population)
+                    ? country.population
+                    : null,
+            date: latestCountryDate(country),
+            totalCases: metricValue('total_cases'),
+            totalDeaths: metricValue('total_deaths'),
+            newCasesSmoothed: metricValue('new_cases_smoothed'),
+            newDeathsSmoothed: metricValue('new_deaths_smoothed'),
+            totalCasesPerMillion: metricValue('total_cases_per_million'),
+            totalDeathsPerMillion: metricValue('total_deaths_per_million'),
+        });
+    }
+    return stats;
+}
+
