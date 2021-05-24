@@ -459,3 +459,17 @@ export function getLatestStats(dataset, codes) {
     return stats;
 }
 
+/**
+ * Compare two ranking candidates by value descending, then display name.
+ *
+ * @param {{ value: number, location: string, code: string }} a - First entry.
+ * @param {{ value: number, location: string, code: string }} b - Second entry.
+ * @returns {number} Sort comparator result.
+ */
+function compareRankedEntries(a, b) {
+    if (b.value !== a.value) return b.value - a.value;
+    const byLocation = a.location.localeCompare(b.location, 'en');
+    if (byLocation !== 0) return byLocation;
+    return a.code.localeCompare(b.code, 'en');
+}
+
