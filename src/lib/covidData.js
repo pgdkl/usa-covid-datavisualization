@@ -473,3 +473,36 @@ function compareRankedEntries(a, b) {
     return a.code.localeCompare(b.code, 'en');
 }
 
+/**
+ * Rank non-aggregate countries by their latest value of a metric.
+ *
+ * @param {object} dataset - Prepared dataset.
+ * @param {string} metricId - Metric field to rank by.
+ * @param {{ limit?: number | null, continent?: string | null }} [options] - Ranking options; `limit` of `0` or `null` returns all.
+ * @returns {Array<{ rank: number, code: string, location: string, continent: string | null, value: number, date: string }>} Ranked entries, 1-based.
+ */
+export function rankCountries(dataset, metricId, options = {}) {
+    const { limit = 10, continent = null } = options || {};
+    if (!dataset || !isPlainObject(dataset.countries)) return [];
+    const entries = [];
+    for (const [code, country] of Object.entries(dataset.countries)) {
+        if (!isPlainObject(country) || isAggregateCode(code)) continue;
+        const countryContinent = typeof country.continent === 'string' ? country.continent : null;
+        if (continent !== null && continent !== undefined && countryContinent !== continent) continue;
+        const point = latestPoint(country, metricId);
+        if (!point) continue;
+        entries.push({
+            code,
+            location: typeof country.location === 'string' ? country.location : code,
+            continent: countryContinent,
+            value: point.value,
+            date: point.date,
+        });
+    }
+    entries.sort(compareRankedEntries);
+    const ranked = entries.map((entry, index) => ({ rank: index + 1, ...entry }));
+    if (limit === null || limit === undefined || limit === 0) return ranked;
+    if (typeof limit !== 'number' || !Number.isFinite(limit) || limit < 0) return ranked;
+    return ranked.slice(0, Math.floor(limit));
+}
+
