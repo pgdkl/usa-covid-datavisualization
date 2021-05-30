@@ -506,3 +506,38 @@ export function rankCountries(dataset, metricId, options = {}) {
     return ranked.slice(0, Math.floor(limit));
 }
 
+/**
+ * Summarise counts, date range and world totals for a dataset.
+ *
+ * @param {object} dataset - Prepared dataset.
+ * @returns {{ countries: number, aggregates: number, startDate: string | null, endDate: string | null, rows: number, world: { code: string, location: string, totalCases: number | null, totalDeaths: number | null, date: string | null } | null }} Dataset summary.
+ */
+export function summarizeDataset(dataset) {
+    if (!dataset || !isPlainObject(dataset.countries)) {
+        return { countries: 0, aggregates: 0, startDate: null, endDate: null, rows: 0, world: null };
+    }
+    let countries = 0;
+    let aggregates = 0;
+    let rows = 0;
+    for (const [code, country] of Object.entries(dataset.countries)) {
+        if (isAggregateCode(code)) aggregates += 1;
+        else countries += 1;
+        if (isPlainObject(country) && Array.isArray(country.data)) rows += country.data.length;
+    }
+    const { start, end } = findDateRange(dataset);
+    const worldCountry = getCountry(dataset, 'OWID_WRL');
+    let world = null;
+    if (worldCountry) {
+        const cases = latestPoint(worldCountry, 'total_cases');
+        const deaths = latestPoint(worldCountry, 'total_deaths');
+        world = {
+            code: 'OWID_WRL',
+            location: typeof worldCountry.location === 'string' ? worldCountry.location : 'World',
+            totalCases: cases ? cases.value : null,
+            totalDeaths: deaths ? deaths.value : null,
+            date: latestCountryDate(worldCountry),
+        };
+    }
+    return { countries, aggregates, startDate: start, endDate: end, rows, world };
+}
+
