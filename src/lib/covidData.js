@@ -541,3 +541,30 @@ export function summarizeDataset(dataset) {
     return { countries, aggregates, startDate: start, endDate: end, rows, world };
 }
 
+/**
+ * Parse an ISO day string into a UTC timestamp at midnight.
+ *
+ * @param {string} isoDate - Date in `YYYY-MM-DD` form.
+ * @returns {number | null} UTC milliseconds, or `null` when malformed.
+ */
+function parseIsoDay(isoDate) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDate));
+    if (!match) return null;
+    const time = Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+    return Number.isFinite(time) ? time : null;
+}
+
+/**
+ * Count whole UTC days between two ISO dates.
+ *
+ * @param {string} startDate - Earlier ISO date.
+ * @param {string} endDate - Later ISO date.
+ * @returns {number | null} Day difference, or `null` for malformed input.
+ */
+function daysBetween(startDate, endDate) {
+    const start = parseIsoDay(startDate);
+    const end = parseIsoDay(endDate);
+    if (start === null || end === null) return null;
+    return Math.round((end - start) / 86400000);
+}
+
