@@ -568,3 +568,39 @@ function daysBetween(startDate, endDate) {
     return Math.round((end - start) / 86400000);
 }
 
+/**
+ * Align several countries' metric series to the day each crossed a threshold.
+ *
+ * @param {object} dataset - Prepared dataset.
+ * @param {string[]} codes - Location codes in display order.
+ * @param {string} metricId - Metric field to plot after the anchor.
+ * @param {{ baseMetric?: string, threshold?: number }} [options] - Threshold options.
+ * @returns {Array<{ code: string, label: string, anchorDate: string, threshold: number, values: Array<{ day: number, date: string, value: number }> }>} Aligned series, omitting countries that never reach the threshold.
+ */
+export function alignSeriesByThreshold(dataset, codes, metricId, options = {}) {
+    const { baseMetric = 'total_cases', threshold = 100 } = options || {};
+    if (!Array.isArray(codes)) return [];
+    const targetThreshold = typeof threshold === 'number' && Number.isFinite(threshold) ? threshold : 100;
+    const aligned = [];
+    for (const code of codes) {
+        const country = getCountry(dataset, code);
+        if (!country) continue;
+        const baseSeries = getMetricSeries(country, baseMetric);
+        const anchor = baseSeries.find((point) => point.value >= targetThreshold);
+        if (!anchor) continue;
+        const anchorDate = anchor.date;
+        const values = getMetricSeries(country, metricId, { from: anchorDate }).map((point) => ({
+            day: daysBetween(anchorDate, point.date),
+            date: point.date,
+            value: point.value,
+        }));
+        aligned.push({
+            code,
+            label: typeof country.location === 'string' ? country.location : code,
+            anchorDate,
+            threshold: targetThreshold,
+            values,
+        });
+    }
+    return aligned;
+}
