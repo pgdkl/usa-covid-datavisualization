@@ -86,7 +86,7 @@ describe('buildCompactDataset', () => {
             fields: OUTPUT_FIELDS,
         });
         expect(compact.meta.fields).not.toBe(OUTPUT_FIELDS);
-        expect(compact.meta.fields).toHaveLength(11);
+        expect(compact.meta.fields).toHaveLength(13);
     });
 
     it('keeps countries in input order', () => {

@@ -39,7 +39,7 @@ describe('prepared dataset file', () => {
             endDate: '2020-10-21',
             fields: OUTPUT_FIELDS,
         });
-        expect(dataset.meta.fields.slice(1)).toHaveLength(10);
+        expect(dataset.meta.fields.slice(1)).toHaveLength(12);
     });
 
     it('passes dataset validation without errors', () => {
