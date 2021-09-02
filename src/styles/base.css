@@ -157,3 +157,32 @@ a:hover {
 [hidden] {
     display: none !important;
 }
+
+/* ==========================================================================
+   Typography defaults
+   ========================================================================== */
+
+h1,
+h2,
+h3 {
+    line-height: var(--leading-tight);
+    letter-spacing: -0.015em;
+    font-weight: 700;
+}
+
+h2 {
+    font-size: var(--text-2xl);
+}
+
+h3 {
+    font-size: var(--text-xl);
+}
+
+strong {
+    font-weight: 700;
+}
+
+::selection {
+    background: var(--color-accent-soft);
+    color: var(--color-ink);
+}
