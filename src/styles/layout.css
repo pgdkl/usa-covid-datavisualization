@@ -1,0 +1,69 @@
+/* ==========================================================================
+   Layout: dashboard shell, grids and responsive structure
+   ========================================================================== */
+
+#app {
+    min-height: 100vh;
+}
+
+.dashboard {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background: var(--color-page);
+}
+
+.dashboard__main {
+    width: 100%;
+    max-width: var(--container-max);
+    margin: 0 auto;
+    padding: var(--space-8) var(--container-pad) var(--space-12);
+    display: grid;
+    gap: var(--space-6);
+}
+
+.kpi-section {
+    display: grid;
+    gap: var(--space-4);
+}
+
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+}
+
+.dashboard__secondary {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    gap: var(--space-6);
+    align-items: start;
+}
+
+.card-stack {
+    display: grid;
+    gap: var(--space-6);
+    min-width: 0;
+}
+
+@media (max-width: 1024px) {
+    .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard__secondary {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 640px) {
+    .dashboard__main {
+        padding-top: var(--space-5);
+        padding-bottom: var(--space-8);
+        gap: var(--space-5);
+    }
+
+    .kpi-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
