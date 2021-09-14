@@ -154,3 +154,107 @@
         padding: var(--space-4);
     }
 }
+
+/* ==========================================================================
+   KPI cards
+   ========================================================================== */
+
+.kpi-card {
+    position: relative;
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-5) var(--space-5) var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+}
+
+.kpi-card::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 5px;
+    background: var(--color-accent);
+}
+
+.kpi-card--usa::before {
+    background: var(--color-usa);
+}
+
+.kpi-card--world::before {
+    background: var(--color-teal);
+}
+
+.kpi-card--rank::before {
+    background: var(--color-slate-600);
+}
+
+.kpi-card__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-2);
+}
+
+.kpi-card__label {
+    color: var(--color-ink-soft);
+    font-size: var(--text-sm);
+    font-weight: 700;
+}
+
+.kpi-card__scope {
+    padding: 0.1rem 0.5rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-slate-100);
+    color: var(--color-slate-700);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.kpi-card--usa .kpi-card__scope {
+    background: var(--color-usa-soft);
+    color: var(--color-usa-dark);
+}
+
+.kpi-card--world .kpi-card__scope {
+    background: #ccfbf1;
+    color: #115e59;
+}
+
+.kpi-card__value {
+    font-size: clamp(1.75rem, 1.45rem + 1vw, 2.25rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: var(--color-ink);
+    font-variant-numeric: tabular-nums;
+}
+
+.kpi-card--usa .kpi-card__value {
+    color: var(--color-usa-dark);
+}
+
+.kpi-card--rank .kpi-card__value {
+    color: var(--color-navy-900);
+}
+
+.kpi-card__note {
+    color: var(--color-ink-muted);
+    font-size: var(--text-xs);
+    line-height: 1.45;
+}
+
+.kpi-card__note strong {
+    color: var(--color-ink-soft);
+    font-weight: 600;
+}
+
+@media (max-width: 640px) {
+    .kpi-card {
+        padding: var(--space-4);
+    }
+}
