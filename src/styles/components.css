@@ -594,3 +594,110 @@
         justify-content: flex-start;
     }
 }
+
+/* ==========================================================================
+   Selected country chips
+   ========================================================================== */
+
+.chips-region {
+    padding: var(--space-4) var(--space-6) 0;
+    display: grid;
+    gap: var(--space-2);
+}
+
+.chips-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-3);
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    max-width: 100%;
+    padding: 0.2rem 0.3rem 0.2rem 0.7rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-border-strong);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-ink);
+}
+
+.chip--usa {
+    border-color: #f3b4bf;
+    background: var(--color-usa-soft);
+    color: var(--color-usa-dark);
+}
+
+.chip__swatch {
+    flex: 0 0 auto;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--color-slate-400);
+}
+
+.chip__label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 22ch;
+}
+
+.chip__remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--color-ink-muted);
+    font-size: 1.1rem;
+    line-height: 1;
+    transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.chip__remove:hover {
+    background: rgba(15, 23, 42, 0.1);
+    color: var(--color-ink);
+}
+
+.chip--usa .chip__remove {
+    color: var(--color-usa-dark);
+}
+
+.chip__remove:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 1px;
+}
+
+.chips__empty {
+    color: var(--color-ink-muted);
+    font-size: var(--text-sm);
+    font-style: italic;
+}
+
+@media (max-width: 640px) {
+    .chips-region {
+        padding: var(--space-4) var(--space-4) 0;
+    }
+
+    .chip__remove {
+        width: 36px;
+        height: 36px;
+    }
+}
