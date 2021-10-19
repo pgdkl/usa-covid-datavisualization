@@ -1,0 +1,174 @@
+/* ==========================================================================
+   Charts: line chart frame, SVG axes, gridlines and series
+   ========================================================================== */
+
+.chart-card {
+    overflow: hidden;
+}
+
+.chart-mount {
+    padding: var(--space-4) var(--space-6) var(--space-2);
+}
+
+.line-chart {
+    display: grid;
+    gap: var(--space-3);
+    min-width: 0;
+}
+
+.chart-wrap {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    border-radius: var(--radius-md);
+}
+
+.line-chart__svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    font-family: var(--font-sans);
+    touch-action: pan-y;
+}
+
+.line-chart__svg text {
+    fill: var(--color-slate-600);
+    font-size: 12px;
+}
+
+/* Axes and gridlines */
+
+.line-chart__svg .grid line {
+    stroke: var(--color-slate-200);
+    stroke-width: 1;
+    shape-rendering: crispEdges;
+}
+
+.line-chart__svg .grid .domain {
+    display: none;
+}
+
+.line-chart__svg .axis .domain {
+    stroke: var(--color-slate-300);
+    stroke-width: 1;
+}
+
+.line-chart__svg .axis .tick line {
+    stroke: var(--color-slate-300);
+}
+
+.line-chart__svg .axis .tick text {
+    fill: var(--color-slate-600);
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+}
+
+.line-chart__svg .axis-label {
+    fill: var(--color-slate-700);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+/* Series */
+
+.line-chart__svg .series-line {
+    fill: none;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: opacity var(--transition-fast), stroke-width var(--transition-fast);
+}
+
+.line-chart__svg .series--usa .series-line {
+    stroke-width: 3.1;
+}
+
+.line-chart__svg .series-end {
+    stroke: var(--color-surface);
+    stroke-width: 1.75;
+    transition: opacity var(--transition-fast);
+}
+
+.line-chart__svg .series--usa .series-end {
+    stroke-width: 2;
+}
+
+.line-chart__svg .series.is-dimmed {
+    opacity: 0.22;
+}
+
+/* Hover guide, markers and overlay */
+
+.line-chart__svg .hover-guide {
+    stroke: var(--color-slate-500);
+    stroke-width: 1;
+    stroke-dasharray: 4 4;
+    pointer-events: none;
+}
+
+.line-chart__svg .hover-dot {
+    stroke: var(--color-surface);
+    stroke-width: 2;
+    pointer-events: none;
+}
+
+.line-chart__svg .chart-overlay {
+    fill: transparent;
+    cursor: crosshair;
+    outline: none;
+}
+
+.line-chart__svg .chart-overlay:focus-visible {
+    stroke: var(--color-accent);
+    stroke-width: 2.5;
+    stroke-dasharray: 6 4;
+}
+
+.chart-wrap:focus-within {
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.25);
+    border-radius: 6px;
+}
+
+.chart-empty {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+    padding: var(--space-10) var(--space-5);
+    text-align: center;
+    color: var(--color-ink-muted);
+}
+
+.chart-empty__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--color-accent-tint);
+    color: var(--color-accent);
+}
+
+.chart-empty__icon svg {
+    width: 26px;
+    height: 26px;
+}
+
+.chart-empty__title {
+    color: var(--color-ink);
+    font-size: var(--text-lg);
+    font-weight: 700;
+}
+
+.chart-empty__text {
+    max-width: 46ch;
+    font-size: var(--text-sm);
+}
+
+@media (max-width: 640px) {
+    .chart-mount {
+        padding: var(--space-3) var(--space-2) var(--space-2);
+    }
+}
