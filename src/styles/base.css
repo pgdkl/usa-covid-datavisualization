@@ -241,3 +241,36 @@ strong {
     font-variant-numeric: tabular-nums;
     font-feature-settings: 'tnum' 1;
 }
+
+/* ==========================================================================
+   Motion preferences
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    html:focus-within {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .spinner {
+        animation: none;
+        border-color: var(--color-accent-soft);
+        border-top-color: var(--color-accent);
+    }
+}
+
+@media (prefers-contrast: more) {
+    :root {
+        --color-ink-muted: #334155;
+        --color-border: #94a3b8;
+        --color-border-strong: #475569;
+    }
+}
