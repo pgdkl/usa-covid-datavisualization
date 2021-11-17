@@ -539,3 +539,38 @@
         min-width: 0;
     }
 }
+
+/* ==========================================================================
+   Small screens and touch targets for charts
+   ========================================================================== */
+
+@media (max-width: 480px) {
+    .chart-legend {
+        gap: 0.4rem;
+    }
+
+    .legend-item {
+        min-height: 40px;
+        padding: 0.3rem 0.6rem;
+        font-size: var(--text-xs);
+    }
+
+    .chart-tooltip {
+        min-width: 160px;
+        padding: 0.5rem 0.65rem;
+    }
+
+    .rank-row {
+        font-size: var(--text-xs);
+    }
+}
+
+@media (pointer: coarse) {
+    .legend-item {
+        min-height: 44px;
+    }
+
+    .chart-overlay {
+        cursor: default;
+    }
+}
