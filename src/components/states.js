@@ -94,3 +94,49 @@ export function renderLoadingState(root) {
     root.append(panel);
     return panel;
 }
+
+/**
+ * Render an accessible error panel with a Retry button.
+ *
+ * @param {HTMLElement} root - Dashboard mount point.
+ * @param {{ message?: string, onRetry?: () => void, url?: string }} [options] - Error details and retry handler.
+ * @returns {HTMLElement} The rendered error panel.
+ */
+export function renderErrorState(root, options = {}) {
+    const {
+        message = 'Something went wrong while loading the dataset.',
+        onRetry = null,
+        url = '',
+    } = options;
+    root.replaceChildren();
+    const panel = element('div', 'status-panel status-panel--error');
+    panel.dataset.state = 'error';
+    panel.setAttribute('role', 'alert');
+
+    const icon = element('span', 'status-panel__icon', '!');
+    icon.setAttribute('aria-hidden', 'true');
+    const title = element('h1', 'status-panel__title', 'Could not load the COVID-19 data');
+    const text = element(
+        'p',
+        'status-panel__text',
+        url
+            ? `The dashboard could not load or read the dataset from ${url}. Check your connection or the data file, then try again.`
+            : 'The dashboard could not load or read the dataset. Check your connection or the data file, then try again.'
+    );
+    const detail = element('p', 'status-panel__detail', message);
+    detail.dataset.errorDetail = 'true';
+
+    const button = element('button', 'btn btn--primary', 'Retry');
+    button.type = 'button';
+    button.dataset.action = 'retry';
+    button.setAttribute('aria-label', 'Retry loading the COVID-19 data');
+    if (typeof onRetry === 'function') {
+        button.addEventListener('click', () => {
+            onRetry();
+        });
+    }
+
+    panel.append(icon, title, text, detail, button);
+    root.append(panel);
+    return panel;
+}
