@@ -342,6 +342,46 @@ export function renderLineChart(container, options = {}) {
 
     const seriesLayer = plot.append('g').attr('class', 'series-layer');
 
+    /* Series paths and end markers ------------------------------------------ */
+    const plottedByCode = new Map();
+    const lineGenerator = d3
+        .line()
+        .x((point) => x(point.xv))
+        .y((point) => y(point.value))
+        .curve(d3.curveMonotoneX);
+
+    for (const entry of entries) {
+        const plotted = entry.points.filter(
+            (point) => scaleType !== 'log' || point.value > 0
+        );
+        plottedByCode.set(entry.code, plotted);
+        const color = colorScale(entry.code);
+        const group = seriesLayer
+            .append('g')
+            .attr('class', `series${isUsa(entry.code) ? ' series--usa' : ''}`)
+            .attr('data-series-code', entry.code)
+            .attr('data-point-count', plotted.length);
+        if (plotted.length === 0) continue;
+
+        group
+            .append('path')
+            .datum(plotted)
+            .attr('class', 'series-line')
+            .attr('data-code', entry.code)
+            .attr('d', lineGenerator)
+            .attr('stroke', color);
+
+        const lastPoint = plotted[plotted.length - 1];
+        group
+            .append('circle')
+            .attr('class', 'series-end')
+            .attr('data-code', entry.code)
+            .attr('cx', x(lastPoint.xv))
+            .attr('cy', y(lastPoint.value))
+            .attr('r', isUsa(entry.code) ? 4.5 : 3.5)
+            .attr('fill', color);
+    }
+
     plot.append('g')
         .attr('class', 'axis axis--x')
         .attr('transform', `translate(0,${INNER_HEIGHT})`)
