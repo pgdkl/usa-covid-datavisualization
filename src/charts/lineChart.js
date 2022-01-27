@@ -416,12 +416,75 @@ export function renderLineChart(container, options = {}) {
         .attr('text-anchor', 'middle')
         .text(`${metricLabel}${scaleType === 'log' ? ' (log scale)' : ''}`);
 
-    /* Keep references for hover, legend and series layers. */
     keyToPlotX.clear();
     for (const key of keys) {
         keyToPlotX.set(key, x(mode === 'aligned' ? key : parseIsoDay(key)));
     }
 
-    container.append(wrap);
+    /* Legend with highlight-on-hover/focus -------------------------------- */
+    const legend = document.createElement('div');
+    legend.className = 'chart-legend';
+    legend.dataset.legend = 'true';
+    legend.setAttribute('role', 'group');
+    legend.setAttribute('aria-label', 'Legend: highlight a country');
+
+    const clearHighlight = () => {
+        seriesLayer.selectAll('g.series').classed('is-dimmed', false);
+        for (const item of legend.querySelectorAll('.legend-item')) {
+            item.classList.remove('is-dimmed');
+        }
+    };
+    const highlight = (code) => {
+        for (const group of seriesLayer.selectAll('g.series').nodes()) {
+            group.classList.toggle('is-dimmed', group.getAttribute('data-series-code') !== code);
+        }
+        for (const item of legend.querySelectorAll('.legend-item')) {
+            item.classList.toggle('is-dimmed', item.dataset.code !== code);
+        }
+    };
+
+    for (const entry of entries) {
+        const color = colorScale(entry.code);
+        const plotted = plottedByCode.get(entry.code) || [];
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = `legend-item legend-item--button${
+            plotted.length === 0 ? ' is-muted' : ''
+        }`;
+        button.dataset.code = entry.code;
+        button.dataset.legendCode = entry.code;
+        button.title = `Highlight ${entry.label} in the chart`;
+
+        const swatch = document.createElement('span');
+        swatch.className = 'legend-swatch legend-swatch--line';
+        swatch.style.backgroundColor = color;
+        swatch.setAttribute('aria-hidden', 'true');
+
+        const label = document.createElement('span');
+        label.className = 'legend-item__label';
+        label.textContent = entry.label;
+
+        const meta = document.createElement('span');
+        meta.className = 'legend-item__meta';
+        if (plotted.length === 0) {
+            meta.textContent = 'not on log scale';
+        } else {
+            const lastPoint = plotted[plotted.length - 1];
+            meta.textContent = formatMetricValue(metricId, lastPoint.value);
+            meta.title =
+                mode === 'aligned'
+                    ? `Latest value, day ${lastPoint.xv}`
+                    : `Latest value on ${formatDate(lastPoint.date, 'medium')}`;
+        }
+
+        button.append(swatch, label, meta);
+        button.addEventListener('mouseenter', () => highlight(entry.code));
+        button.addEventListener('focus', () => highlight(entry.code));
+        button.addEventListener('mouseleave', clearHighlight);
+        button.addEventListener('blur', clearHighlight);
+        legend.append(button);
+    }
+
+    container.append(legend, wrap);
     return svg.node();
 }
