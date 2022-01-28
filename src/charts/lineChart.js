@@ -485,6 +485,221 @@ export function renderLineChart(container, options = {}) {
         legend.append(button);
     }
 
+    /* Hover layer, overlay and tooltip ------------------------------------- */
+    const hoverLayer = plot.append('g').attr('class', 'hover-layer');
+    const hoverGuide = hoverLayer
+        .append('line')
+        .attr('class', 'hover-guide')
+        .attr('y1', 0)
+        .attr('y2', INNER_HEIGHT)
+        .attr('visibility', 'hidden');
+    const hoverDots = hoverLayer.append('g').attr('class', 'hover-dots');
+
+    const overlay = plot
+        .append('rect')
+        .attr('class', 'chart-overlay')
+        .attr('data-chart-overlay', 'true')
+        .attr('x', 0)
+        .attr('y', 0)
+        .attr('width', INNER_WIDTH)
+        .attr('height', INNER_HEIGHT)
+        .attr('fill', 'transparent')
+        .attr('tabindex', '0')
+        .attr('focusable', 'true')
+        .attr('role', 'img')
+        .attr(
+            'aria-label',
+            'Interactive chart area. Hover, or focus and use the arrow keys, to read values for each date.'
+        );
+
+    const tooltip = document.createElement('div');
+    tooltip.className = 'chart-tooltip';
+    tooltip.dataset.chartTooltip = 'true';
+    tooltip.setAttribute('role', 'tooltip');
+    tooltip.setAttribute('aria-hidden', 'true');
+    tooltip.hidden = true;
+    wrap.append(tooltip);
+
+    let activeIndex = -1;
+    let lastHandledEvent = null;
+
+    /**
+     * Hide the tooltip, guide line and hover markers.
+     */
+    const hideTooltip = () => {
+        activeIndex = -1;
+        tooltip.hidden = true;
+        tooltip.setAttribute('aria-hidden', 'true');
+        tooltip.classList.remove('is-visible');
+        tooltip.style.left = '';
+        tooltip.style.top = '';
+        hoverGuide.attr('visibility', 'hidden');
+        hoverDots.selectAll('circle').remove();
+    };
+
+    /**
+     * Populate and position the tooltip for a given key index.
+     *
+     * @param {number} index - Index into the sorted x keys.
+     * @param {number} pointerX - Pointer x in viewBox units.
+     * @param {number} pointerY - Pointer y in viewBox units.
+     */
+    const showTooltip = (index, pointerX, pointerY) => {
+        const bounded = clamp(index, 0, keys.length - 1);
+        activeIndex = bounded;
+        const key = keys[bounded];
+        const plotX = keyToPlotX.get(key);
+        const svgX = LINE_CHART_MARGIN.left + plotX;
+
+        tooltip.replaceChildren();
+        const title = document.createElement('p');
+        title.className = 'chart-tooltip__title';
+        title.textContent =
+            mode === 'aligned'
+                ? `Day ${key} since ${threshold} ${unit}`
+                : formatDate(key, 'medium');
+        tooltip.append(title);
+
+        for (const entry of entries) {
+            const value = entry.valueByKey.get(key);
+            const row = document.createElement('div');
+            row.className = 'chart-tooltip__row';
+            row.dataset.code = entry.code;
+
+            const swatch = document.createElement('span');
+            swatch.className = 'chart-tooltip__swatch';
+            swatch.style.backgroundColor = colorScale(entry.code);
+            swatch.setAttribute('aria-hidden', 'true');
+
+            const label = document.createElement('span');
+            label.className = 'chart-tooltip__label';
+            label.textContent = entry.label;
+
+            const valueEl = document.createElement('span');
+            valueEl.className = 'chart-tooltip__value';
+            if (value === undefined) {
+                valueEl.textContent = 'No data';
+                valueEl.classList.add('is-missing');
+            } else {
+                valueEl.textContent = formatMetricValue(metricId, value);
+                if (scaleType === 'log' && value <= 0) {
+                    valueEl.classList.add('is-missing');
+                }
+            }
+            row.append(swatch, label, valueEl);
+            tooltip.append(row);
+        }
+
+        if (mode === 'aligned') {
+            const hint = document.createElement('p');
+            hint.className = 'chart-tooltip__hint';
+            hint.textContent = `Day 0 = the date each country reached ${threshold} ${unit}.`;
+            tooltip.append(hint);
+        }
+
+        tooltip.hidden = false;
+        tooltip.setAttribute('aria-hidden', 'false');
+        tooltip.classList.add('is-visible');
+        tooltip.style.left = `${clamp((pointerX / LINE_CHART_WIDTH) * 100, 0, 100).toFixed(2)}%`;
+        tooltip.style.top = `${clamp((pointerY / LINE_CHART_HEIGHT) * 100, 4, 96).toFixed(2)}%`;
+        tooltip.classList.toggle(
+            'chart-tooltip--flip',
+            svgX > LINE_CHART_MARGIN.left + INNER_WIDTH * 0.62
+        );
+
+        hoverGuide.attr('x1', plotX).attr('x2', plotX).attr('visibility', 'visible');
+        const dots = [];
+        for (const entry of entries) {
+            const value = entry.valueByKey.get(key);
+            if (value === undefined) continue;
+            if (scaleType === 'log' && value <= 0) continue;
+            dots.push({ code: entry.code, value, color: colorScale(entry.code) });
+        }
+        hoverDots
+            .selectAll('circle')
+            .data(dots, (dot) => dot.code)
+            .join('circle')
+            .attr('class', 'hover-dot')
+            .attr('data-code', (dot) => dot.code)
+            .attr('cx', plotX)
+            .attr('cy', (dot) => y(dot.value))
+            .attr('r', 5)
+            .attr('fill', (dot) => dot.color);
+    };
+
+    /**
+     * Convert a pointer event to viewBox coordinates, falling back to raw
+     * client coordinates when layout measurement is unavailable (e.g. jsdom).
+     *
+     * @param {{ clientX?: number, clientY?: number }} event - Mouse or touch-like event.
+     * @returns {{ x: number, y: number }} ViewBox coordinates.
+     */
+    const pointerInViewBox = (event) => {
+        const node = svg.node();
+        const rect =
+            node && typeof node.getBoundingClientRect === 'function'
+                ? node.getBoundingClientRect()
+                : null;
+        const clientX = typeof event.clientX === 'number' ? event.clientX : 0;
+        const clientY = typeof event.clientY === 'number' ? event.clientY : 0;
+        if (rect && rect.width > 0 && rect.height > 0) {
+            return {
+                x: ((clientX - rect.left) / rect.width) * LINE_CHART_WIDTH,
+                y: ((clientY - rect.top) / rect.height) * LINE_CHART_HEIGHT,
+            };
+        }
+        return { x: clientX, y: clientY };
+    };
+
+    /**
+     * Find the key index closest to a plot x coordinate.
+     *
+     * @param {number} plotX - Plot x coordinate in pixels of the viewBox.
+     * @returns {number} Nearest key index.
+     */
+    const nearestIndex = (plotX) => {
+        const target =
+            mode === 'aligned' ? x.invert(plotX) : x.invert(plotX).getTime();
+        let low = 0;
+        let high = keyPositions.length - 1;
+        while (low < high) {
+            const mid = (low + high) >> 1;
+            if (keyPositions[mid] < target) low = mid + 1;
+            else high = mid;
+        }
+        if (
+            low > 0 &&
+            Math.abs(keyPositions[low - 1] - target) <= Math.abs(keyPositions[low] - target)
+        ) {
+            return low - 1;
+        }
+        return low;
+    };
+
+    const handlePointer = (event) => {
+        if (event === lastHandledEvent) return;
+        lastHandledEvent = event;
+        const point = pointerInViewBox(event);
+        const plotX = clamp(point.x - LINE_CHART_MARGIN.left, 0, INNER_WIDTH);
+        const plotY = clamp(point.y - LINE_CHART_MARGIN.top, 0, INNER_HEIGHT);
+        const index = nearestIndex(plotX);
+        showTooltip(
+            index,
+            clamp(point.x, 0, LINE_CHART_WIDTH),
+            clamp(plotY + LINE_CHART_MARGIN.top, 0, LINE_CHART_HEIGHT)
+        );
+    };
+
+    overlay.on('mousemove', handlePointer);
+    overlay.on('mouseleave', hideTooltip);
+    overlay.on('touchstart touchmove', (event) => {
+        const touch = event.touches && event.touches[0];
+        if (!touch) return;
+        handlePointer({ clientX: touch.clientX, clientY: touch.clientY });
+    });
+    svg.on('mousemove', handlePointer);
+    svg.on('mouseleave', hideTooltip);
+
     container.append(legend, wrap);
     return svg.node();
 }
