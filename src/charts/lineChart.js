@@ -509,7 +509,9 @@ export function renderLineChart(container, options = {}) {
         .attr('role', 'img')
         .attr(
             'aria-label',
-            'Interactive chart area. Hover, or focus and use the arrow keys, to read values for each date.'
+            `Interactive chart area. Hover, or focus and use the arrow keys, to read values for each ${
+                mode === 'aligned' ? 'day' : 'date'
+            }.`
         );
 
     const tooltip = document.createElement('div');
@@ -699,6 +701,50 @@ export function renderLineChart(container, options = {}) {
     });
     svg.on('mousemove', handlePointer);
     svg.on('mouseleave', hideTooltip);
+
+    /* Keyboard navigation on the focusable overlay -------------------------- */
+    const focusKey = (index) => {
+        const bounded = clamp(index, 0, keys.length - 1);
+        const key = keys[bounded];
+        const plotX = keyToPlotX.get(key);
+        showTooltip(
+            bounded,
+            clamp(LINE_CHART_MARGIN.left + plotX, 0, LINE_CHART_WIDTH),
+            LINE_CHART_MARGIN.top + INNER_HEIGHT / 2
+        );
+    };
+
+    overlay.on('keydown', (event) => {
+        const { key } = event;
+        if (key === 'Escape') {
+            hideTooltip();
+            return;
+        }
+        if (!['ArrowRight', 'ArrowLeft', 'Home', 'End', 'PageUp', 'PageDown'].includes(key)) {
+            return;
+        }
+        event.preventDefault();
+        let next = activeIndex;
+        if (key === 'ArrowRight') {
+            next = activeIndex < 0 ? 0 : Math.min(keys.length - 1, activeIndex + 1);
+        } else if (key === 'ArrowLeft') {
+            next = activeIndex < 0 ? keys.length - 1 : Math.max(0, activeIndex - 1);
+        } else if (key === 'Home') {
+            next = 0;
+        } else if (key === 'End') {
+            next = keys.length - 1;
+        } else if (key === 'PageUp') {
+            next = activeIndex < 0 ? 0 : Math.max(0, activeIndex - 7);
+        } else if (key === 'PageDown') {
+            next = activeIndex < 0 ? 0 : Math.min(keys.length - 1, activeIndex + 7);
+        }
+        focusKey(next);
+    });
+
+    overlay.on('focus', () => {
+        if (activeIndex < 0) focusKey(0);
+    });
+    overlay.on('blur', hideTooltip);
 
     container.append(legend, wrap);
     return svg.node();
