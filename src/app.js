@@ -217,10 +217,17 @@ export async function startDashboard(root, options = {}) {
         renderLoadingState(root);
 
         try {
-            const dataset =
-                config.data !== null
-                    ? parseDataset(config.data)
-                    : await fetchDataset(config.dataUrl);
+            let dataset;
+            if (config.data !== null) {
+                // Yield one microtask so the loading panel is in the DOM before
+                // the synchronous parse and render work starts, even when the
+                // dataset is supplied directly through options.data.
+                await Promise.resolve();
+                if (destroyed || token !== loadToken) return;
+                dataset = parseDataset(config.data);
+            } else {
+                dataset = await fetchDataset(config.dataUrl);
+            }
             if (destroyed || token !== loadToken) return;
 
             state.data = dataset;

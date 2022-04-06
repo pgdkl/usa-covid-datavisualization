@@ -58,7 +58,23 @@ describe('dashboard loading and shell', () => {
         controller.destroy();
     });
 
-    it('renders directly from options.data and exposes a skip link and landmarks', async () => {
+    it('shows the loading panel for one tick even when options.data is supplied', async () => {
+        const root = mountRoot();
+        const pending = startDashboard(root, { data: createFixture() });
+
+        expect(root.dataset.status).toBe('loading');
+        expect(root.querySelector('[role="status"]').textContent).toMatch(/loading covid-19 data/i);
+        expect(root.querySelector('.dashboard')).toBeNull();
+
+        const controller = await pending;
+        expect(controller.getState().status).toBe('ready');
+        expect(root.dataset.status).toBe('ready');
+        expect(root.querySelector('.dashboard')).not.toBeNull();
+        expect(root.querySelector('.status-panel')).toBeNull();
+        controller.destroy();
+    });
+
+    it('renders from options.data and exposes a skip link and landmarks', async () => {
         const root = mountRoot();
         const controller = await startDashboard(root, { data: createFixture() });
 
