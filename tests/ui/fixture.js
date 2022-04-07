@@ -204,4 +204,4 @@ export function createFixture() {
 }
 
 /** Non-aggregate country codes available in the fixture, sorted by label. */
-export const FIXTURE_COUNTRY_CODES = ['BRA', 'FRA', 'GBR', 'IND', 'ITA', 'NZL', 'USA'];
+export const FIXTURE_COUNTRY_CODES = ['BRA', 'FRA', 'NZL', 'GBR', 'IND', 'ITA', 'USA'];
