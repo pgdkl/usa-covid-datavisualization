@@ -4,6 +4,7 @@
  */
 
 import { formatNumber } from '../lib/format.js';
+import { getLatestStats } from '../lib/covidData.js';
 import { createCountryColorScale, isUsa } from '../charts/theme.js';
 import { formatMetricValue } from './formatMetric.js';
 import { createEmptyState } from './states.js';
@@ -49,21 +50,35 @@ function formatCell(column, value) {
 /**
  * Render the stats table (or an empty state) into a container.
  *
+ * Rows can be supplied directly (the preferred path, using `getLatestStats` in
+ * the caller) or derived from `options.dataset` and `options.codes`.
+ *
  * @param {HTMLElement} container - Mount point.
- * @param {{ rows: Array<object>, colorScale?: Function, emptyTitle?: string, emptyMessage?: string }} options - Rows from `getLatestStats`.
+ * @param {{ rows?: Array<object>, dataset?: object, codes?: string[], colorScale?: Function, emptyTitle?: string, emptyMessage?: string }} options - Table data and options.
  * @returns {HTMLElement} Rendered table wrapper or empty state.
  */
 export function renderStatsTable(container, options = {}) {
     const {
-        rows = [],
-        colorScale = createCountryColorScale(rows.map((row) => row.code)),
+        colorScale: providedScale = null,
         emptyTitle = 'No countries selected',
         emptyMessage = 'Add a country to see its latest statistics side by side.',
     } = options;
+    const rows = Array.isArray(options.rows)
+        ? options.rows
+        : options.dataset
+          ? getLatestStats(
+                options.dataset,
+                Array.isArray(options.codes) ? options.codes : []
+            )
+          : [];
+    const colorScale =
+        typeof providedScale === 'function'
+            ? providedScale
+            : createCountryColorScale(rows.map((row) => row.code));
 
     container.replaceChildren();
 
-    if (!Array.isArray(rows) || rows.length === 0) {
+    if (rows.length === 0) {
         const empty = createEmptyState({
             title: emptyTitle,
             message: emptyMessage,
