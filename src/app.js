@@ -620,9 +620,21 @@ export async function startDashboard(root, options = {}) {
                 });
                 return controller.getState();
             }
+            const focusWasInRanking = Boolean(
+                dom && dom.rankingMount && dom.rankingMount.contains(document.activeElement)
+            );
             state.countries = [...state.countries, code];
             state.limitNotice = false;
             applyState({ announce: `${codeLabel(code)} added to the comparison.` });
+            if (focusWasInRanking && dom) {
+                // The ranking row that was just activated is now disabled and
+                // re-rendered; move focus to the new chip so keyboard users do
+                // not lose their place in the page.
+                const chipRemove = dom.chipsMount.querySelector(
+                    `[data-remove-country="${code}"]`
+                );
+                if (chipRemove && typeof chipRemove.focus === 'function') chipRemove.focus();
+            }
             return controller.getState();
         },
 
