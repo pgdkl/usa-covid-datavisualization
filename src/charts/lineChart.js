@@ -522,6 +522,14 @@ export function renderLineChart(container, options = {}) {
     tooltip.hidden = true;
     wrap.append(tooltip);
 
+    const srStatus = document.createElement('div');
+    srStatus.className = 'visually-hidden chart-sr-status';
+    srStatus.dataset.chartStatus = 'true';
+    srStatus.setAttribute('role', 'status');
+    srStatus.setAttribute('aria-live', 'polite');
+    srStatus.setAttribute('aria-atomic', 'true');
+    wrap.append(srStatus);
+
     let activeIndex = -1;
     let lastHandledEvent = null;
 
@@ -703,6 +711,26 @@ export function renderLineChart(container, options = {}) {
     svg.on('mouseleave', hideTooltip);
 
     /* Keyboard navigation on the focusable overlay -------------------------- */
+    /**
+     * Build a screen-reader sentence describing all values for one x key.
+     *
+     * @param {number} index - Index into the sorted x keys.
+     * @returns {string} Plain-text summary of the hovered key.
+     */
+    const describeKey = (index) => {
+        const key = keys[index];
+        const heading =
+            mode === 'aligned'
+                ? `Day ${key} since ${threshold} ${unit}`
+                : formatDate(key, 'medium');
+        const parts = entries.map((entry) => {
+            const value = entry.valueByKey.get(key);
+            const text = value === undefined ? 'No data' : formatMetricValue(metricId, value);
+            return `${entry.label}: ${text}`;
+        });
+        return `${heading}. ${parts.join('. ')}.`;
+    };
+
     const focusKey = (index) => {
         const bounded = clamp(index, 0, keys.length - 1);
         const key = keys[bounded];
@@ -712,6 +740,7 @@ export function renderLineChart(container, options = {}) {
             clamp(LINE_CHART_MARGIN.left + plotX, 0, LINE_CHART_WIDTH),
             LINE_CHART_MARGIN.top + INNER_HEIGHT / 2
         );
+        srStatus.textContent = describeKey(bounded);
     };
 
     overlay.on('keydown', (event) => {
