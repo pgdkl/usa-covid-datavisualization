@@ -485,6 +485,7 @@ export async function startDashboard(root, options = {}) {
             unit,
             threshold,
             emptyMessage,
+            onReset: codes.length === 0 ? () => controller.reset() : null,
         });
 
         renderLineChartTable(dom.chartTableMount, {

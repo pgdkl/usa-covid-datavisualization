@@ -111,10 +111,10 @@ function normalizeSeries(series, mode) {
  * Render an inline empty state inside the chart container.
  *
  * @param {HTMLElement} container - Chart mount point.
- * @param {{ title: string, message: string, testId: string }} options - Copy.
+ * @param {{ title: string, message: string, testId: string, action?: { id: string, label: string, onClick: Function } | null }} options - Copy and optional action button.
  * @returns {HTMLElement} The empty state element.
  */
-function buildEmptyChart(container, { title, message, testId }) {
+function buildEmptyChart(container, { title, message, testId, action = null }) {
     const wrapper = document.createElement('div');
     wrapper.className = 'chart-empty';
     wrapper.dataset.empty = testId;
@@ -134,6 +134,17 @@ function buildEmptyChart(container, { title, message, testId }) {
     text.textContent = message;
 
     wrapper.append(icon, heading, text);
+
+    if (action && typeof action.onClick === 'function') {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'btn btn--ghost empty-action';
+        button.dataset.emptyAction = action.id || 'empty-action';
+        button.textContent = action.label;
+        button.addEventListener('click', action.onClick);
+        wrapper.append(button);
+    }
+
     container.append(wrapper);
     return wrapper;
 }
@@ -150,7 +161,9 @@ function buildEmptyChart(container, { title, message, testId }) {
  *   colorScale?: Function,
  *   unit?: 'cases' | 'deaths',
  *   threshold?: number,
- *   emptyMessage?: string
+ *   emptyMessage?: string,
+ *   onReset?: (() => void) | null,
+ *   emptyActionLabel?: string
  * }} [options] - Chart configuration.
  * @returns {SVGElement | null} The rendered SVG, or `null` for empty states.
  */
@@ -165,6 +178,8 @@ export function renderLineChart(container, options = {}) {
         scale: scaleOption = 'linear',
         colorScale: providedScale = null,
         emptyMessage = '',
+        onReset = null,
+        emptyActionLabel = 'Reset to default comparison',
     } = options;
     const mode = modeOption === 'aligned' ? 'aligned' : 'timeline';
     const scaleType = scaleOption === 'log' ? 'log' : 'linear';
@@ -182,6 +197,10 @@ export function renderLineChart(container, options = {}) {
                 emptyMessage ||
                 `No ${metricLabel.toLowerCase()} values are available for the selected countries.`,
             testId: 'chart-empty',
+            action:
+                typeof onReset === 'function'
+                    ? { id: 'reset', label: emptyActionLabel, onClick: onReset }
+                    : null,
         });
         return null;
     }
