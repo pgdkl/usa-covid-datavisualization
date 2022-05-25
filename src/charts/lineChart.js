@@ -572,8 +572,9 @@ export function renderLineChart(container, options = {}) {
      * @param {number} index - Index into the sorted x keys.
      * @param {number} pointerX - Pointer x in viewBox units.
      * @param {number} pointerY - Pointer y in viewBox units.
+     * @param {boolean} [viaKeyboard=false] - Adds a keyboard hint line to the tooltip.
      */
-    const showTooltip = (index, pointerX, pointerY) => {
+    const showTooltip = (index, pointerX, pointerY, viaKeyboard = false) => {
         const bounded = clamp(index, 0, keys.length - 1);
         activeIndex = bounded;
         const key = keys[bounded];
@@ -624,6 +625,15 @@ export function renderLineChart(container, options = {}) {
             hint.className = 'chart-tooltip__hint';
             hint.textContent = `Day 0 = the date each country reached ${threshold} ${unit}.`;
             tooltip.append(hint);
+        }
+
+        if (viaKeyboard) {
+            const keysHint = document.createElement('p');
+            keysHint.className = 'chart-tooltip__hint chart-tooltip__hint--keys';
+            keysHint.textContent = `Use ← and → to move between ${
+                mode === 'aligned' ? 'days' : 'dates'
+            }; Esc to close.`;
+            tooltip.append(keysHint);
         }
 
         tooltip.hidden = false;
@@ -757,7 +767,8 @@ export function renderLineChart(container, options = {}) {
         showTooltip(
             bounded,
             clamp(LINE_CHART_MARGIN.left + plotX, 0, LINE_CHART_WIDTH),
-            LINE_CHART_MARGIN.top + INNER_HEIGHT / 2
+            LINE_CHART_MARGIN.top + INNER_HEIGHT / 2,
+            true
         );
         srStatus.textContent = describeKey(bounded);
     };
