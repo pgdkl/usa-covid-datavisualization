@@ -801,7 +801,9 @@ export function renderLineChart(container, options = {}) {
     });
 
     overlay.on('focus', () => {
-        if (activeIndex < 0) focusKey(0);
+        // Always enter keyboard mode on focus so the hint and live-region text
+        // appear, even if a mouse hover left the tooltip open on another key.
+        focusKey(activeIndex >= 0 ? activeIndex : 0);
     });
     overlay.on('blur', hideTooltip);
 
