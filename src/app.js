@@ -164,7 +164,6 @@ export async function startDashboard(root, options = {}) {
         metric: getMetric(config.initialMetric) ? config.initialMetric : defaultMetricId(),
         mode: config.initialMode,
         scale: config.initialScale,
-        limitNotice: initialSanitized.limitHit,
     };
 
     let destroyed = false;
@@ -233,7 +232,6 @@ export async function startDashboard(root, options = {}) {
             state.data = dataset;
             const sanitized = sanitizeCountries(state.countries, dataset);
             state.countries = sanitized.codes;
-            state.limitNotice = state.limitNotice || sanitized.limitHit;
             if (!getMetric(state.metric)) state.metric = defaultMetricId();
 
             buildDashboard(dataset);
@@ -315,7 +313,7 @@ export async function startDashboard(root, options = {}) {
         const rankingCard = element('section', 'card ranking-card');
         rankingCard.setAttribute('aria-labelledby', 'ranking-heading');
         const rankingHeader = element('div', 'card__header');
-        const rankingTitle = element('h2', '', 'Top 10 countries');
+        const rankingTitle = element('h2', 'card__title', 'Top 10 countries');
         rankingTitle.id = 'ranking-heading';
         const rankingSubtitle = element('p', 'card__subtitle', '');
         rankingSubtitle.id = 'ranking-subtitle';
@@ -331,7 +329,7 @@ export async function startDashboard(root, options = {}) {
         const tableCard = element('section', 'card table-card');
         tableCard.setAttribute('aria-labelledby', 'table-heading');
         const tableHeader = element('div', 'card__header');
-        const tableTitle = element('h2', '', 'Latest statistics');
+        const tableTitle = element('h2', 'card__title', 'Latest statistics');
         tableTitle.id = 'table-heading';
         const tableSubtitle = element(
             'p',
@@ -377,7 +375,6 @@ export async function startDashboard(root, options = {}) {
             chartTableMount,
             controls,
             chipsMount,
-            rankingTitle,
             rankingSubtitle,
             rankingMount,
             tableMount,
@@ -545,7 +542,6 @@ export async function startDashboard(root, options = {}) {
             if (destroyed) return controller.getState();
             const sanitized = sanitizeCountries(next, state.data);
             state.countries = sanitized.codes;
-            state.limitNotice = sanitized.limitHit;
             let message = '';
             if (sanitized.limitHit) {
                 message = `You can compare up to ${MAX_COUNTRIES} countries at once. Extra countries were ignored.`;
@@ -615,7 +611,6 @@ export async function startDashboard(root, options = {}) {
                 return controller.getState();
             }
             if (state.countries.length >= MAX_COUNTRIES) {
-                state.limitNotice = true;
                 applyState({
                     announce: `You can compare up to ${MAX_COUNTRIES} countries. Remove one before adding another.`,
                 });
@@ -625,7 +620,6 @@ export async function startDashboard(root, options = {}) {
                 dom && dom.rankingMount && dom.rankingMount.contains(document.activeElement)
             );
             state.countries = [...state.countries, code];
-            state.limitNotice = false;
             applyState({ announce: `${codeLabel(code)} added to the comparison.` });
             if (focusWasInRanking && dom) {
                 // The ranking row that was just activated is now disabled and
@@ -644,7 +638,6 @@ export async function startDashboard(root, options = {}) {
             if (!state.countries.includes(code)) return controller.getState();
             const label = codeLabel(code);
             state.countries = state.countries.filter((item) => item !== code);
-            state.limitNotice = false;
             applyState({
                 announce: `${label} removed from the comparison.${
                     state.countries.length === 0 ? ' No countries are selected.' : ''
@@ -667,7 +660,6 @@ export async function startDashboard(root, options = {}) {
             state.metric = defaultMetricId();
             state.mode = 'timeline';
             state.scale = 'linear';
-            state.limitNotice = false;
             applyState({
                 announce: `Reset to the default view: ${state.countries
                     .map((code) => codeLabel(code))
