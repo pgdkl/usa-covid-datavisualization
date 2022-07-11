@@ -1035,3 +1035,56 @@
         margin: 0 var(--space-4);
     }
 }
+
+/* ==========================================================================
+   Print styles for cards, controls and tables
+   ========================================================================== */
+
+@media print {
+    .card,
+    .kpi-card {
+        box-shadow: none;
+        break-inside: avoid;
+    }
+
+    .controls,
+    .chips-region,
+    .controls__actions {
+        display: none !important;
+    }
+
+    .card__header {
+        padding: 0.75rem 0.75rem 0;
+    }
+
+    .card__body {
+        padding: 0.5rem 0.75rem 0.75rem;
+    }
+
+    .table-region {
+        padding: 0.25rem 0.75rem 0.75rem;
+    }
+
+    .table-scroll {
+        overflow: visible;
+        border-color: var(--color-border-strong);
+    }
+
+    .stats-table {
+        min-width: 0;
+        font-size: 0.68rem;
+    }
+
+    .stats-table thead th,
+    .stats-table tbody th {
+        position: static;
+    }
+
+    .chart-data-details {
+        display: none;
+    }
+
+    .status-panel {
+        box-shadow: none;
+    }
+}
