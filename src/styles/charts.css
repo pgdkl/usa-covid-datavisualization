@@ -578,3 +578,43 @@
 .chart-empty .empty-action {
     margin-top: var(--space-2);
 }
+
+/* ==========================================================================
+   Print styles for charts
+   ========================================================================== */
+
+@media print {
+    .chart-mount {
+        padding: 0.5rem 0.75rem 0.25rem;
+    }
+
+    .line-chart__svg {
+        max-height: 92mm;
+    }
+
+    .chart-tooltip,
+    .chart-sr-status {
+        display: none !important;
+    }
+
+    .legend-item {
+        border-color: var(--color-border-strong);
+    }
+
+    .ranking-chart {
+        padding: 0.5rem 0.75rem 0.75rem;
+    }
+
+    .rank-row {
+        grid-template-columns: 1.9rem minmax(5.5rem, 9.5rem) minmax(0, 1fr) auto;
+        break-inside: avoid;
+    }
+
+    .rank-row__action {
+        display: none;
+    }
+
+    .rank-row__track {
+        border: 1px solid var(--color-border-strong);
+    }
+}
