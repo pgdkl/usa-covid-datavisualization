@@ -618,3 +618,50 @@
         border: 1px solid var(--color-border-strong);
     }
 }
+
+/* ==========================================================================
+   Forced colours (Windows high contrast)
+   ========================================================================== */
+
+@media (forced-colors: active) {
+    .line-chart__svg .series-line {
+        forced-color-adjust: none;
+    }
+
+    .line-chart__svg .series-end,
+    .line-chart__svg .hover-dot {
+        stroke: Canvas;
+    }
+
+    .line-chart__svg .grid line {
+        stroke: CanvasText;
+        stroke-opacity: 0.25;
+    }
+
+    .line-chart__svg .hover-guide {
+        stroke: Highlight;
+    }
+
+    .line-chart__svg .chart-overlay:focus-visible {
+        stroke: Highlight;
+        stroke-width: 3;
+    }
+
+    .rank-row__track {
+        border: 1px solid CanvasText;
+    }
+
+    .rank-row__bar {
+        forced-color-adjust: none;
+    }
+
+    .rank-row:focus-visible,
+    .legend-item:focus-visible {
+        outline: 3px solid Highlight;
+        outline-offset: 2px;
+    }
+
+    .chart-tooltip {
+        border: 2px solid CanvasText;
+    }
+}
