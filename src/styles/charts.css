@@ -665,3 +665,41 @@
         border: 2px solid CanvasText;
     }
 }
+
+/* ==========================================================================
+   Emphasis and narrow-viewport refinements
+   ========================================================================== */
+
+.line-chart__svg .series--usa .series-line {
+    filter: drop-shadow(0 2px 3px rgba(200, 16, 46, 0.28));
+}
+
+.line-chart__svg .series--usa .series-end {
+    filter: drop-shadow(0 1px 2px rgba(200, 16, 46, 0.35));
+}
+
+.rank-row--usa .rank-row__bar {
+    box-shadow: 0 1px 3px rgba(200, 16, 46, 0.35);
+}
+
+@media (max-width: 520px) {
+    .chart-tooltip {
+        min-width: 148px;
+        max-width: 64%;
+        padding: 0.5rem 0.6rem;
+        transform: translate(8px, -50%);
+    }
+
+    .chart-tooltip--flip {
+        transform: translate(calc(-100% - 8px), -50%);
+    }
+
+    .chart-tooltip__title {
+        font-size: var(--text-xs);
+        white-space: normal;
+    }
+
+    .chart-tooltip__label {
+        max-width: 92px;
+    }
+}
