@@ -240,3 +240,38 @@
         font-size: 0.72rem;
     }
 }
+
+/* ==========================================================================
+   Overflow guards for grid and flex children
+   ========================================================================== */
+
+.dashboard__main > *,
+.dashboard__secondary > *,
+.card__header > *,
+.hero__inner > *,
+.kpi-grid > * {
+    min-width: 0;
+}
+
+/* ==========================================================================
+   Component polish: hover elevation and table row transitions
+   ========================================================================== */
+
+.kpi-card {
+    transition: box-shadow var(--transition-base), transform var(--transition-base);
+}
+
+@media (hover: hover) {
+    .kpi-card:hover {
+        box-shadow: var(--shadow-md);
+        transform: translateY(-2px);
+    }
+}
+
+.stats-table tbody tr {
+    transition: background-color var(--transition-fast);
+}
+
+.stats-table tbody th {
+    transition: background-color var(--transition-fast);
+}
