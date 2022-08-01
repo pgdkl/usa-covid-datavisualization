@@ -1088,3 +1088,39 @@
         box-shadow: none;
     }
 }
+
+/* ==========================================================================
+   Overflow guards for cards and KPI cards
+   ========================================================================== */
+
+.card__header > *,
+.kpi-grid > * {
+    min-width: 0;
+}
+
+/* ==========================================================================
+   Hover elevation and table row transitions
+   ========================================================================== */
+
+.kpi-card {
+    transition: box-shadow var(--transition-base), transform var(--transition-base);
+}
+
+@media (hover: hover) {
+    .kpi-card:hover {
+        box-shadow: var(--shadow-md);
+        transform: translateY(-2px);
+    }
+}
+
+.stats-table tbody tr {
+    transition: background-color var(--transition-fast);
+}
+
+.stats-table tbody th {
+    transition: background-color var(--transition-fast);
+}
+
+.card__title {
+    font-size: clamp(1.35rem, 1.2rem + 0.5vw, 1.6rem);
+}
