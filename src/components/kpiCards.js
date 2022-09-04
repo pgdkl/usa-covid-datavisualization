@@ -159,7 +159,9 @@ export function renderKpiCards(container, { dataset }) {
             value: usaRank !== null ? `#${usaRank}` : '—',
             note:
                 usaRank !== null
-                    ? `of ${formatNumber(rankedCount)} countries and territories ranked by total cases`
+                    ? `of ${formatNumber(rankedCount)} ${
+                          rankedCount === 1 ? 'country or territory' : 'countries and territories'
+                      } ranked by total cases`
                     : 'The United States is not ranked in this dataset.',
         },
     ];

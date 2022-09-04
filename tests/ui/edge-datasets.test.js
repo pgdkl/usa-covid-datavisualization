@@ -61,7 +61,7 @@ describe('minimal and unusual datasets', () => {
         expect(countrySelect.disabled).toBe(true);
         expect(countrySelect.options[0].textContent).toBe('No more countries available');
         expect(root.querySelector('[data-limit-hint]').textContent).toBe(
-            'All 1 countries in this dataset are already selected.'
+            'The only country in this dataset is already selected.'
         );
 
         controller.setMode('aligned');
@@ -107,7 +107,7 @@ describe('minimal and unusual datasets', () => {
         );
         expect(root.querySelector('[data-kpi="rank"] [data-kpi-value]').textContent).toBe('#1');
         expect(root.querySelector('[data-kpi="rank"] [data-kpi-note]').textContent).toBe(
-            'of 1 countries and territories ranked by total cases'
+            'of 1 country or territory ranked by total cases'
         );
         expect(root.querySelector('header.hero [data-as-of]').textContent).toBe(
             'As of Mar 1, 2020'

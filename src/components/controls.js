@@ -217,7 +217,10 @@ export function createControls(container, { dataset, callbacks = {} }) {
             countrySelect.append(option('', 'No more countries available', true));
             countrySelect.disabled = true;
             addButton.disabled = true;
-            hint.textContent = `All ${allCountries.length} countries in this dataset are already selected.`;
+            hint.textContent =
+                allCountries.length === 1
+                    ? 'The only country in this dataset is already selected.'
+                    : `All ${allCountries.length} countries in this dataset are already selected.`;
         } else {
             for (const country of available) {
                 countrySelect.append(option(country.code, country.location));
