@@ -170,14 +170,12 @@ export function renderRankingChart(container, options = {}) {
         .attr('aria-hidden', 'true')
         .text((row) => (selected.includes(row.code) ? 'In chart' : '+ Add'));
 
-    const footnote = root
-        .append('p')
+    root.append('p')
         .attr('class', 'ranking-footnote')
         .attr('data-ranking-footnote', 'true')
         .text(
             'Latest available value per country. Select a row to add it to the comparison; the World aggregate is not ranked.'
         );
 
-    void footnote;
     return ol.node();
 }

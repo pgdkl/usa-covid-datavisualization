@@ -435,7 +435,6 @@ export function renderLineChart(container, options = {}) {
         .attr('text-anchor', 'middle')
         .text(`${metricLabel}${scaleType === 'log' ? ' (log scale)' : ''}`);
 
-    keyToPlotX.clear();
     for (const key of keys) {
         keyToPlotX.set(key, x(mode === 'aligned' ? key : parseIsoDay(key)));
     }
