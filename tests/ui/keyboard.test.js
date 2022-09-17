@@ -77,6 +77,27 @@ describe('keyboard interaction flows', () => {
         controller.destroy();
     });
 
+    it('enters keyboard mode when the chart overlay receives focus programmatically', async () => {
+        const root = mountRoot();
+        const controller = await startDashboard(root, { data: createFixture() });
+        const overlay = root.querySelector('[data-chart-overlay]');
+
+        overlay.focus();
+
+        expect(document.activeElement).toBe(overlay);
+        const tooltip = root.querySelector('[data-chart-tooltip]');
+        expect(tooltip.hidden).toBe(false);
+        expect(tooltip.querySelector('.chart-tooltip__title').textContent).toBe('Mar 1, 2020');
+        expect(tooltip.querySelector('.chart-tooltip__hint--keys')).not.toBeNull();
+        expect(root.querySelector('[data-chart-status]').textContent).toBe(
+            'Mar 1, 2020. United States: 8. India: 1. Italy: 210.'
+        );
+
+        overlay.blur();
+        expect(tooltip.hidden).toBe(true);
+        controller.destroy();
+    });
+
     it('supports Escape, Home and End while navigating the chart with the keyboard', async () => {
         const root = mountRoot();
         const controller = await startDashboard(root, { data: createFixture() });
