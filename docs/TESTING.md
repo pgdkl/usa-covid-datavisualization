@@ -42,6 +42,7 @@ test: {
 | `npx vitest run tests/ui/line-chart.test.js` | A single file |
 | `npm run build` | Production build check (not part of `npm test`) |
 | `npm run check` / `./scripts/check.sh` | Project check script |
+| `npm run smoke` | Optional headless-browser smoke test of `dist/` (see below) |
 
 ## Core suite (`tests/core/`, 14 files, 221 tests)
 
@@ -140,3 +141,24 @@ real `public/data/covid-data.json` for integration-style tests.
    `dataset-integrity.test.js`, the `real-dataset-*.test.js` files and the quoted
    numbers in the docs together.
 5. Run `npm test` and `npm run build` before opening a pull request.
+
+## Browser smoke test
+
+`npm run smoke` (`scripts/smoke.mjs`) is an optional end-to-end check of the
+production build. It serves `dist/` locally and drives a headless
+Chrome/Chromium-based browser through the dashboard, verifying 15 checks:
+snapshot loading and the "As of Oct 21, 2020" badge, six KPI cards, the default
+USA/IND/ITA comparison lines, the labelled chart SVG, changing the metric,
+adding a country, the "Since 100 cases" mode, log scale, reset, ten ranking
+bars, three rows in the stats table, a chart tooltip on hover, no mobile
+horizontal overflow at 390 px, and no uncaught page exceptions or console
+errors. Run `npm run build` first. If no supported browser is found the script
+prints a skip message and exits 0; set `CHROME_PATH` to point at a specific
+browser binary.
+
+## Continuous integration and deployment
+
+- `.github/workflows/ci.yml` runs `npm ci`, `npm test` and `npm run build` on
+  Node.js 22 for pushes to `master` and pull requests.
+- `.github/workflows/deploy.yml` builds the dashboard and deploys `dist/` to
+  GitHub Pages on pushes to `master` (or manual workflow dispatch).

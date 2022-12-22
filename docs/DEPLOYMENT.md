@@ -33,10 +33,11 @@ the browser. The app fetches its data at runtime from `./data/covid-data.json`
 
 ## Hosting options
 
-- **GitHub Pages.** Publish the contents of `dist/` (for example from a
-  `gh-pages` branch or a workflow that uploads `dist/` as the Pages artifact).
-  Because Vite uses relative URLs, no extra `base` configuration is needed for a
-  project page.
+- **GitHub Pages.** The repository includes `.github/workflows/deploy.yml`,
+  which runs `npm ci` and `npm run build` and deploys `dist/` with
+  `actions/deploy-pages` on every push to `master` (or manual dispatch). Enable
+  Pages with "GitHub Actions" as the source; relative URLs mean no extra
+  `base` configuration is needed for a project page.
 - **Netlify.** Build command `npm run build`, publish directory `dist`. No
   redirects or functions are required.
 - **Any other static host** (Cloudflare Pages, Vercel static, S3 + CDN, nginx,
@@ -47,9 +48,9 @@ the browser. The app fetches its data at runtime from `./data/covid-data.json`
 - **Local check.** `npm run preview` serves the production build on Vite's
   preview port (4173 by default). Use it rather than opening `dist/index.html`
   via `file://`, because module scripts and `fetch` need HTTP(S).
-- **CI.** If the repository's GitHub Actions workflow is active, it runs
-  `npm ci`, `npm test` and `npm run build` on Node 22 for pushes to `master` and
-  for pull requests.
+- **CI.** `.github/workflows/ci.yml` runs `npm ci`, `npm test` and `npm run
+  build` on Node 22 for pushes to `master` and for pull requests. The optional
+  `npm run smoke` check can be run locally after building `dist/`.
 
 ## Caching and payload size
 

@@ -72,6 +72,7 @@ npm test               # core and UI suites (vitest run)
 npm run build          # production bundle in dist/
 npm run preview        # serve dist/ locally
 ./scripts/check.sh     # one-shot project checks (same as: npm run check)
+npm run smoke          # optional browser smoke test of dist/ (needs Chrome/Chromium)
 ```
 
 The prepared dataset is committed, so `npm run dev` and `npm test` work without
@@ -83,7 +84,7 @@ The prepared dataset is committed, so `npm run dev` and `npm test` work without
 | Path | What lives there |
 | --- | --- |
 | `scripts/prepare-data.mjs` | Raw OWID snapshot → compact browser dataset (validation, filtering, rounding, sorting) |
-| `scripts/check.sh` | Project check script invoked by `npm run check` |
+| `scripts/check.sh`, `scripts/smoke.mjs` | Check script (`npm run check`) and optional headless-browser smoke test (`npm run smoke`) |
 | `public/data/covid-data.json` | Generated compact dataset (~16 MB) served at `./data/covid-data.json` |
 | `public/favicon.ico` | Site icon |
 | `owid-covid-data.json` | Original snapshot, untouched; build-time input only |
@@ -94,6 +95,8 @@ The prepared dataset is committed, so `npm run dev` and `npm test` work without
 | `src/styles/` | `base.css`, `layout.css`, `components.css`, `charts.css` |
 | `tests/core/`, `tests/ui/` | Vitest suites: 14 core files (221 tests) and 21 UI files (243 tests), plus `fixture.js` and `realFixture.js` helpers |
 | `docs/` | Architecture, data, charts, usage, design, accessibility, testing, deployment, migration, ethics, roadmap, changelog |
+| `.github/workflows/` | CI (`ci.yml`: `npm ci`, `npm test`, `npm run build`) and GitHub Pages deployment (`deploy.yml`) workflows |
+| `.editorconfig` | Shared indentation, charset and line-ending rules |
 | `index.html`, `vite.config.js`, `package.json` | Vite entry page, config (`base: './'`, jsdom tests) and scripts/dependencies |
 
 ## Controls and charts at a glance

@@ -20,10 +20,15 @@ npm run test:watch     # re-run tests on change while developing
 npm run build          # production build into dist/
 npm run preview        # serve the built dist/ locally
 npm run check          # or ./scripts/check.sh: run the project checks
+npm run smoke          # optional browser smoke test of the built dist/ (needs Chrome/Chromium)
 ```
 
 `public/data/covid-data.json` is committed, so `npm run dev` and `npm test`
 work on a fresh clone without running `npm run data:prepare` first.
+
+Formatting rules live in `.editorconfig`. Every push and pull request runs
+`.github/workflows/ci.yml` (`npm ci`, `npm test`, `npm run build`), and pushes
+to `master` can deploy `dist/` to GitHub Pages through `deploy.yml`.
 
 ## Ways to contribute
 
